@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Rank it! — Party Card Game',
   description:
-    'A tactile, mobile-friendly party card game. Rank 5 paper cards from First to Worst, share the QR code, and see which friends know you best!',
+    'A tactile, mobile-friendly party card game. Rank 5 paper cards from #1 to #5, share the QR code, and see which friends know you best!',
 };
 
 export const viewport: Viewport = {

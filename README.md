@@ -1,6 +1,6 @@
-# First or Worst — Party Card Game
+# Rank it! — Party Card Game
 
-A mobile-friendly, multilingual web party game inspired by *First or Worst*, built with Next.js 15, React 19, Tailwind CSS v4, TypeScript, `qrcode.react`, and `lucide-react`.
+A mobile-friendly, multilingual web party game built with Next.js, React, Tailwind CSS, TypeScript, `qrcode.react`, `lucide-react`, and Supabase Realtime.
 
 ## Features
 
