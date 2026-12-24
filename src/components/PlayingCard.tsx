@@ -22,6 +22,8 @@ interface PlayingCardProps {
   matched?: boolean;
   /** Optional compact horizontal style vs tall flip card */
   variant?: 'flip-tall' | 'flip-wide';
+  /** Optional message shown on card back when user cannot flip */
+  lockedHint?: string;
 }
 
 export function PlayingCard({
@@ -33,6 +35,7 @@ export function PlayingCard({
   className,
   matched = false,
   variant = 'flip-wide',
+  lockedHint,
 }: PlayingCardProps) {
   const category = getCategoryById(card.category);
   const categoryLabel = getLocalizedText(category.label, language);
@@ -85,11 +88,15 @@ export function PlayingCard({
               <span>{t(language, 'cardBackTitle')}</span>
               <Sparkles className="h-3.5 w-3.5 text-pink-400" />
             </div>
-            {onClick && (
+            {onClick ? (
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/75 backdrop-blur-sm">
                 {t(language, 'cardBackTap')}
               </span>
-            )}
+            ) : lockedHint ? (
+              <span className="rounded-full bg-white/8 px-2.5 py-0.5 text-[11px] font-medium text-white/55 backdrop-blur-sm">
+                {lockedHint}
+              </span>
+            ) : null}
           </div>
         </div>
 

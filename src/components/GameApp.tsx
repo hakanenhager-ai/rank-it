@@ -97,12 +97,12 @@ export function GameApp() {
     return res.ok;
   };
 
-  const handleSwapCard = (slotIndex: number) => {
+  const handleSwapCard = (slotIndex: number, targetCategory: CategoryId | 'random' = 'random') => {
     if (!room?.round) return;
     const cardId = protagonistOrder[slotIndex];
     const roomIndex = room.round.cardIds.indexOf(cardId);
     if (roomIndex !== -1) {
-      store.swapCard(roomIndex);
+      store.swapCard(roomIndex, targetCategory);
     }
   };
 

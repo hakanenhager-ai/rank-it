@@ -53,9 +53,8 @@ export function LobbyView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-20 pt-3">
-      {/* Landscape-optimized 2-column grid (stacks on narrow portrait) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4">
+      <div className="space-y-4">
         {/* LEFT COLUMN: Room Code, QR & Active Categories */}
         <div className="glass-panel flex flex-col justify-between rounded-3xl p-4 sm:col-span-7 sm:p-5">
           <div>
@@ -175,7 +174,7 @@ export function LobbyView({
               </button>
             </div>
 
-            <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:max-h-56 sm:grid-cols-1 md:grid-cols-2">
+            <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-3">
               {room.players.map((p) => {
                 const isYou = p.id === activePlayerId;
                 return (

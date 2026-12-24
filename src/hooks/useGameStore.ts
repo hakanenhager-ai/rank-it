@@ -37,7 +37,7 @@ export interface GameStoreState {
   simulateNewPlayer: (customName?: string) => Promise<void>;
   switchActivePlayer: (playerId: string) => void;
   startRound: () => Promise<void>;
-  swapCard: (slotIndex: number) => Promise<void>;
+  swapCard: (slotIndex: number, targetCategory?: CategoryId | 'random') => Promise<void>;
   lockRanking: (ranking: string[]) => Promise<void>;
   submitGuess: (ranking: string[]) => Promise<void>;
   submitRandomGuessForActivePlayer: () => Promise<void>;
@@ -258,11 +258,11 @@ export function useGameStore(): GameStoreState {
   }, [room]);
 
   const swapCard = useCallback(
-    async (slotIndex: number) => {
+    async (slotIndex: number, targetCategory: CategoryId | 'random' = 'random') => {
       if (!room) return;
       const latest = (await roomRepository.fetchRoom(room.code)) ?? room;
       const activeDeck = getActiveDeck().cards;
-      const updated = swapCardInRound(latest, activeDeck, slotIndex);
+      const updated = swapCardInRound(latest, activeDeck, slotIndex, targetCategory);
       setRoom(updated);
       await roomRepository.saveRoom(updated);
     },

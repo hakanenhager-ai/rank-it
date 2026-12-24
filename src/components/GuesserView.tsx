@@ -89,22 +89,22 @@ export function GuesserView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-3 px-4 pb-20 pt-3">
-      <div className="glass-panel rounded-2xl px-4 py-3">
+    <div className="mx-auto w-full max-w-2xl space-y-4 px-4 pb-28 pt-4">
+      <div className="glass-panel rounded-3xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-violet-200">
             <Sparkles className="h-3 w-3" />
             {t(language, 'roundBadge', { num: round.roundNumber })}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-white/80">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
             {protagonist?.avatarEmoji} {protagonist?.name}
           </span>
-          <h2 className="font-[family-name:var(--font-display)] text-base font-black text-white sm:text-xl">
-            {t(language, 'guesserTitle', { name: protagonist?.name ?? '' })}
-          </h2>
         </div>
 
-        <p className="mt-0.5 text-xs text-white/60">
+        <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-xl font-black text-white sm:text-2xl">
+          {t(language, 'guesserTitle', { name: protagonist?.name ?? '' })}
+        </h2>
+        <p className="mt-1 text-xs text-white/65 sm:text-sm">
           {t(language, 'guesserSubtitle', { name: protagonist?.name ?? '' })}
         </p>
       </div>
@@ -119,9 +119,9 @@ export function GuesserView({
         type="button"
         onClick={() => onSubmitGuess(guessOrder)}
         disabled={orderedCards.length !== 5}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 px-6 py-3.5 font-[family-name:var(--font-display)] text-sm font-black text-slate-950 shadow-xl shadow-emerald-500/25 transition hover:brightness-105 active:scale-[0.98] sm:text-base"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 px-6 py-4 font-[family-name:var(--font-display)] text-base font-black text-slate-950 shadow-xl shadow-emerald-500/25 transition hover:brightness-105 active:scale-[0.98]"
       >
-        <Lock className="h-4 w-4 sm:h-5 sm:w-5" />
+        <Lock className="h-5 w-5" />
         {t(language, 'submitGuessBtn')}
       </button>
     </div>

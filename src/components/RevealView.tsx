@@ -43,6 +43,7 @@ export function RevealView({
   if (!round || !round.protagonistRanking) return null;
 
   const protagonist = room.players.find((p) => p.id === round.protagonistId);
+  const isHost = room.hostId === activePlayerId;
   const nextProtagonistName = getNextProtagonistName(room);
   const allRevealed = round.revealedSlots.length >= 5;
 
@@ -68,124 +69,132 @@ export function RevealView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pb-24 pt-3">
-      {/* Compact Header */}
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-200">
-              <Sparkles className="h-3 w-3" />
+    <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pb-28 pt-4">
+      {/* Header */}
+      <div className="glass-panel rounded-3xl p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-amber-200">
+              <Sparkles className="h-3.5 w-3.5" />
               {t(language, 'revealTitle')}
             </span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/75">
+            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/75">
               {t(language, 'roundBadge', { num: round.roundNumber })}
             </span>
-            <h2 className="font-[family-name:var(--font-display)] text-base font-black text-white sm:text-xl">
-              {protagonist?.avatarEmoji} {t(language, 'revealSubtitle', { name: protagonist?.name ?? '' })}
-            </h2>
           </div>
-          <p className="mt-0.5 text-xs text-white/55">{t(language, 'revealOrderNote')}</p>
+
+          <div className="flex items-center gap-1.5">
+            {allRevealed ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-200">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {t(language, 'allRevealed')}
+              </span>
+            ) : isHost ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleFlipNext}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-pink-500 px-3 py-1.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 active:scale-95"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  {t(language, 'revealNextCard')}
+                </button>
+                <button
+                  type="button"
+                  onClick={onFlipAll}
+                  className="rounded-xl border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-bold text-white/85 transition hover:bg-white/15 active:scale-95"
+                >
+                  {t(language, 'revealAllCards')}
+                </button>
+              </>
+            ) : (
+              <span className="rounded-full bg-white/8 px-3 py-1 text-xs font-semibold text-white/60">
+                {t(language, 'waitingHostReveal')}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {!allRevealed ? (
-            <>
-              <button
-                type="button"
-                onClick={handleFlipNext}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-pink-500 px-3 py-1.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 active:scale-95"
-              >
-                <Eye className="h-3.5 w-3.5" />
-                {t(language, 'revealNextCard')}
-              </button>
-              <button
-                type="button"
-                onClick={onFlipAll}
-                className="rounded-xl border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-bold text-white/85 transition hover:bg-white/15 active:scale-95"
-              >
-                {t(language, 'revealAllCards')}
-              </button>
-            </>
-          ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-200">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              {t(language, 'allRevealed')}
-            </span>
-          )}
-        </div>
+        <h2 className="mt-3 font-[family-name:var(--font-display)] text-xl font-black text-white sm:text-2xl">
+          {protagonist?.avatarEmoji}{' '}
+          {t(language, 'revealSubtitle', { name: protagonist?.name ?? '' })}
+        </h2>
+        <p className="mt-1 text-xs text-white/55">
+          {isHost ? t(language, 'revealOrderNote') : t(language, 'waitingHostReveal')}
+        </p>
       </div>
 
-      {/* 5 3D Flip Cards Left-to-Right */}
-      <div className="overflow-x-auto pb-2">
-        <div className="grid min-w-[600px] grid-cols-5 gap-2 sm:min-w-0 sm:gap-3">
-          {round.protagonistRanking.map((cardId, idx) => {
-            const card = cardsById.get(cardId);
-            if (!card) return null;
+      {/* 5 3D Flip Cards (Portrait stacked) */}
+      <div className="space-y-3">
+        {round.protagonistRanking.map((cardId, idx) => {
+          const card = cardsById.get(cardId);
+          if (!card) return null;
 
-            const isRevealed = round.revealedSlots.includes(idx);
-            const guessPosIdx = activeGuess
-              ? activeGuess.ranking.indexOf(cardId)
-              : -1;
-            const activePlayerMatched = isRevealed && guessPosIdx === idx;
+          const isRevealed = round.revealedSlots.includes(idx);
+          const guessPosIdx = activeGuess
+            ? activeGuess.ranking.indexOf(cardId)
+            : -1;
+          const activePlayerMatched = isRevealed && guessPosIdx === idx;
 
-            const matchingPlayers = isRevealed
-              ? room.players.filter((p) => {
-                  if (p.id === round.protagonistId) return false;
-                  return round.guesses[p.id]?.ranking[idx] === cardId;
-                })
-              : [];
+          const matchingPlayers = isRevealed
+            ? room.players.filter((p) => {
+                if (p.id === round.protagonistId) return false;
+                return round.guesses[p.id]?.ranking[idx] === cardId;
+              })
+            : [];
 
-            return (
-              <div key={cardId} className="flex flex-col space-y-1.5">
-                <PlayingCard
-                  card={card}
-                  language={language}
-                  isFaceUp={isRevealed}
-                  rankBadge={idx + 1}
-                  matched={activePlayerMatched}
-                  onClick={() => onFlipSlot(idx)}
-                  variant="flip-tall"
-                  className="h-48 sm:h-56 md:h-64"
-                />
+          return (
+            <div key={cardId} className="space-y-1.5">
+              <PlayingCard
+                card={card}
+                language={language}
+                isFaceUp={isRevealed}
+                rankBadge={idx + 1}
+                matched={activePlayerMatched}
+                onClick={isHost ? () => onFlipSlot(idx) : undefined}
+                lockedHint={!isHost ? t(language, 'waitingHostReveal') : undefined}
+                variant="flip-wide"
+              />
 
-                {/* Per-card reveal feedback strip */}
-                {isRevealed && (
-                  <div className="animate-pop-in flex flex-col items-center gap-1 text-center text-[11px]">
-                    <div className="flex flex-wrap justify-center gap-1">
-                      {matchingPlayers.length > 0 ? (
-                        matchingPlayers.map((mp) => (
-                          <span
-                            key={mp.id}
-                            className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-200"
-                          >
-                            <span>{mp.avatarEmoji}</span>
-                            <span className="max-w-[60px] truncate">{mp.name}</span>
-                            <span className="text-emerald-300">+1</span>
+              {/* Per-card reveal feedback strip */}
+              {isRevealed && (
+                <div className="animate-pop-in flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {matchingPlayers.length > 0 ? (
+                      matchingPlayers.map((mp) => (
+                        <span
+                          key={mp.id}
+                          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-bold text-emerald-200"
+                        >
+                          <span>{mp.avatarEmoji}</span>
+                          <span>{mp.name}</span>
+                          <span className="text-emerald-300">
+                            {t(language, 'pointsAwarded', { pts: 1 })}
                           </span>
-                        ))
-                      ) : (
-                        <span className="text-white/35">—</span>
-                      )}
-                    </div>
-
-                    {activeGuess && (
-                      <span
-                        className={cn(
-                          'text-[10px] font-bold',
-                          activePlayerMatched ? 'text-emerald-300' : 'text-white/45'
-                        )}
-                      >
-                        {activePlayerMatched
-                          ? t(language, 'correctMatch')
-                          : t(language, 'yourGuessWas', { pos: guessPosIdx + 1 })}
-                      </span>
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-white/35">—</span>
                     )}
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+
+                  {activeGuess && (
+                    <span
+                      className={cn(
+                        'font-bold',
+                        activePlayerMatched ? 'text-emerald-300' : 'text-white/45'
+                      )}
+                    >
+                      {activePlayerMatched
+                        ? t(language, 'correctMatch')
+                        : t(language, 'yourGuessWas', { pos: guessPosIdx + 1 })}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Round Results & Scoreboard (shown clearly when all 5 cards flipped, or preview) */}

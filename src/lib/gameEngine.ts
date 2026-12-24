@@ -165,7 +165,12 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
   };
 }
 
-export function swapCardInRound(room: GameRoom, deck: Card[], slotIndex: number): GameRoom {
+export function swapCardInRound(
+  room: GameRoom,
+  deck: Card[],
+  slotIndex: number,
+  targetCategory: CategoryId | 'random' = 'random'
+): GameRoom {
   if (!room.round || room.phase !== 'protagonist_ranking') return room;
   if (room.round.swapsRemaining <= 0) return room;
   if (slotIndex < 0 || slotIndex >= room.round.cardIds.length) return room;
@@ -173,7 +178,12 @@ export function swapCardInRound(room: GameRoom, deck: Card[], slotIndex: number)
   const exclude = Array.from(
     new Set([...room.usedCardIds, ...room.round.usedCardIdsInRound, ...room.round.cardIds])
   );
-  const replacementPool = drawCards(deck, room.selectedCategories, 1, exclude);
+  const poolCategories =
+    targetCategory && targetCategory !== 'random'
+      ? [targetCategory]
+      : room.selectedCategories;
+
+  const replacementPool = drawCards(deck, poolCategories, 1, exclude);
   const replacement = replacementPool[0];
   if (!replacement || room.round.cardIds.includes(replacement.id)) return room;
 

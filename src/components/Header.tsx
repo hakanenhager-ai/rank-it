@@ -24,7 +24,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-white/8 bg-[#07080f]/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5">
         {/* Brand */}
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 via-violet-500 to-amber-400 shadow-lg shadow-pink-500/20">
