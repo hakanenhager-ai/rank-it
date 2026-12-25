@@ -46,7 +46,14 @@ export function RulesModal({ open, language, onClose }: RulesModalProps) {
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/15 bg-[#101324] p-5 shadow-2xl sm:p-6"
+        style={{
+          background: 'var(--t-surface)',
+          borderColor: 'var(--t-border)',
+          borderWidth: 'var(--t-border-width)',
+          borderRadius: 'var(--t-radius)',
+          color: 'var(--t-text)',
+        }}
+        className="animate-pop-in relative max-h-[88dvh] w-full max-w-md overflow-y-auto p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -119,7 +126,14 @@ export function RulesModal({ open, language, onClose }: RulesModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-2xl bg-gradient-to-r from-violet-500 to-pink-500 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110"
+          style={{
+            background: 'var(--t-primary-bg)',
+            color: 'var(--t-primary-text)',
+            borderColor: 'var(--t-primary-border)',
+            borderWidth: 'var(--t-border-width)',
+            borderRadius: 'var(--t-radius-card)',
+          }}
+          className="mt-5 w-full px-4 py-3 text-sm font-bold shadow-lg transition hover:opacity-95"
         >
           {t(language, 'close')}
         </button>

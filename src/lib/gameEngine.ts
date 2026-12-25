@@ -84,6 +84,7 @@ export function createRoom(params: {
   selectedCategories: CategoryId[];
   unlockedByHost: CategoryId[];
   existingCodes: string[];
+  themeId?: string;
 }): { room: GameRoom; hostPlayer: Player } {
   const code = generateRoomCode(params.existingCodes);
   const hostPlayer = createPlayer(params.hostName, { isHost: true, existingCount: 0 });
@@ -99,6 +100,7 @@ export function createRoom(params: {
     createdAt: now,
     updatedAt: now,
     hostId: hostPlayer.id,
+    themeId: params.themeId || 'midnight',
     selectedCategories: safeCategories.length > 0 ? safeCategories : ['food-drink'],
     unlockedByHost: [...params.unlockedByHost],
     players: [hostPlayer],

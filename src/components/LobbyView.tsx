@@ -228,13 +228,29 @@ export function LobbyView({
             <button
               type="button"
               onClick={onStartRound}
-              className="animate-pulse-glow flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 px-5 py-3.5 font-[family-name:var(--font-display)] text-base font-black text-slate-950 shadow-xl transition hover:brightness-105 active:scale-[0.98]"
+              style={{
+                background: 'var(--t-primary-bg)',
+                color: 'var(--t-primary-text)',
+                borderColor: 'var(--t-primary-border)',
+                borderWidth: 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+              }}
+              className="theme-font-display flex w-full items-center justify-center gap-2 px-5 py-3.5 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98]"
             >
               <Play className="h-5 w-5 fill-current" />
               {t(language, 'startRound', { num: 1 })}
             </button>
           ) : (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-center text-xs font-semibold text-white/65 sm:text-sm">
+            <div
+              style={{
+                borderColor: 'var(--t-border)',
+                borderWidth: 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+                backgroundColor: 'var(--t-surface-muted)',
+                color: 'var(--t-text-muted)',
+              }}
+              className="px-4 py-3.5 text-center text-xs font-semibold sm:text-sm"
+            >
               {t(language, 'waitingForHost')}
             </div>
           )}

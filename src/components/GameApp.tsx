@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@/hooks/useGameStore';
+import { useThemeManager } from '@/hooks/useThemeManager';
 import { CategoryId } from '@/types/game';
 import { AdminImportModal } from './AdminImportModal';
 import { CustomCardsModal } from './CustomCardsModal';
@@ -84,6 +85,25 @@ export function GameApp() {
 
   const { room, activePlayerId, preferences } = store;
   const language = preferences.language;
+  const isHost = Boolean(room && activePlayerId && room.hostId === activePlayerId);
+  const themeMgr = useThemeManager(room?.code ?? null, room?.themeId, isHost);
+
+  const handleSelectTheme = (themeId: string) => {
+    themeMgr.selectDeviceTheme(themeId);
+    if (room && isHost) {
+      store.updateRoomTheme(themeId);
+    } else if (room && !isHost) {
+      themeMgr.setFollowHost(false);
+    }
+  };
+
+  const handleUnlockThemeCode = async (code: string) => {
+    const res = await themeMgr.unlockThemeWithCode(code);
+    if (res.ok && room && isHost) {
+      await store.updateRoomTheme(res.theme.id);
+    }
+    return res;
+  };
   const isProtagonist =
     Boolean(room?.round) && activePlayerId === room?.round?.protagonistId;
 
@@ -112,6 +132,7 @@ export function GameApp() {
     <div className="min-h-dvh">
       <Header
         language={language}
+        theme={themeMgr.activeTheme}
         onLanguageChange={store.setLanguage}
         onOpenAdmin={() => setAdminOpen(true)}
         onOpenRules={() => setRulesOpen(true)}
@@ -128,6 +149,12 @@ export function GameApp() {
             initialJoinCode={initialJoinCode}
             unlockedCategories={preferences.unlockedCategories}
             deck={store.deck}
+            activeTheme={themeMgr.activeTheme}
+            availableThemes={themeMgr.availableThemes}
+            hasUnlockedHiddenThemes={themeMgr.hasUnlockedHiddenThemes}
+            onSelectTheme={handleSelectTheme}
+            onUnlockThemeCode={handleUnlockThemeCode}
+            onRemoveUnlockedThemes={themeMgr.removeUnlockedThemes}
             onHostRoom={store.hostRoom}
             onJoinRoom={handleJoinRoom}
             onRequestUnlock={(catId) => setUnlockModalCat(catId)}
@@ -148,6 +175,7 @@ export function GameApp() {
             activePlayerId={activePlayerId}
             deck={store.deck}
             language={language}
+            theme={themeMgr.activeTheme}
             localOrder={protagonistOrder}
             onChangeOrder={setProtagonistOrder}
             onSwapCard={handleSwapCard}
@@ -168,6 +196,7 @@ export function GameApp() {
               activePlayerId={activePlayerId}
               deck={store.deck}
               language={language}
+              theme={themeMgr.activeTheme}
               onSubmitGuess={store.submitGuess}
             />
           )
@@ -177,6 +206,7 @@ export function GameApp() {
             activePlayerId={activePlayerId}
             deck={store.deck}
             language={language}
+            theme={themeMgr.activeTheme}
             onFlipSlot={store.flipSlot}
             onFlipAll={store.flipAllSlots}
             onNextRound={store.startRound}
@@ -211,7 +241,7 @@ export function GameApp() {
         onClose={() => setUnlockModalCat(null)}
       />
 
-      {/* Discrete Admin / JSON Card Import Modal */}
+      {/* Discrete Admin / JSON Card Import & Theme Settings Modal */}
       <AdminImportModal
         open={adminOpen}
         language={language}
@@ -220,6 +250,17 @@ export function GameApp() {
         deckMode={store.deckMode}
         onDeckChanged={store.refreshDeck}
         onClose={() => setAdminOpen(false)}
+        themeSection={{
+          availableThemes: themeMgr.availableThemes,
+          activeThemeId: themeMgr.activeTheme.id,
+          followHost: themeMgr.followHost,
+          isGuestInRoom: Boolean(room && !isHost),
+          hasUnlockedHiddenThemes: themeMgr.hasUnlockedHiddenThemes,
+          onSelectTheme: handleSelectTheme,
+          onToggleFollowHost: themeMgr.setFollowHost,
+          onUnlockCode: handleUnlockThemeCode,
+          onRemoveUnlocked: themeMgr.removeUnlockedThemes,
+        }}
       />
 
       {/* Custom Expressions ("Egna uttryck") Modal */}

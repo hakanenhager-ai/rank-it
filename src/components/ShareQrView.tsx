@@ -228,12 +228,14 @@ export function ShareQrView({
                 setConfirmRevealOpen(true);
               }
             }}
-            className={cn(
-              'flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-[family-name:var(--font-display)] text-base font-black shadow-xl transition active:scale-[0.98]',
-              allDone
-                ? 'animate-pulse-glow bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950'
-                : 'bg-gradient-to-r from-violet-500 via-pink-500 to-amber-400 text-white hover:brightness-110'
-            )}
+            style={{
+              background: 'var(--t-primary-bg)',
+              color: 'var(--t-primary-text)',
+              borderColor: 'var(--t-primary-border)',
+              borderWidth: 'var(--t-border-width)',
+              borderRadius: 'var(--t-radius-card)',
+            }}
+            className="theme-font-display flex w-full items-center justify-center gap-2 px-6 py-3.5 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98]"
           >
             <Sparkles className="h-5 w-5" />
             {t(language, 'revealNowBtn')}
@@ -248,7 +250,14 @@ export function ShareQrView({
           onClick={() => setConfirmRevealOpen(false)}
         >
           <div
-            className="animate-pop-in relative w-full max-w-md rounded-3xl border border-amber-400/30 bg-[#121528] p-6 text-center shadow-2xl"
+            style={{
+              background: 'var(--t-surface)',
+              borderColor: 'var(--t-border)',
+              borderWidth: 'var(--t-border-width)',
+              borderRadius: 'var(--t-radius)',
+              color: 'var(--t-text)',
+            }}
+            className="animate-pop-in relative w-full max-w-md p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-500/15 text-amber-300">

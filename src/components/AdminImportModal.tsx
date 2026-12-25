@@ -21,7 +21,9 @@ import {
 } from '@/lib/deck';
 import { gameStorage } from '@/lib/storage';
 import { Card, Language } from '@/types/game';
+import { ThemeDefinition } from '@/types/theme';
 import { CategoryIcon } from './Icons';
+import { ThemeSelector } from './ThemeSelector';
 
 interface AdminImportModalProps {
   open: boolean;
@@ -31,6 +33,19 @@ interface AdminImportModalProps {
   deckMode: 'default' | 'merged' | 'replaced';
   onDeckChanged: () => void;
   onClose: () => void;
+  themeSection?: {
+    availableThemes: ThemeDefinition[];
+    activeThemeId: string;
+    followHost: boolean;
+    isGuestInRoom: boolean;
+    hasUnlockedHiddenThemes: boolean;
+    onSelectTheme: (themeId: string) => void;
+    onToggleFollowHost: (follow: boolean) => void;
+    onUnlockCode: (
+      code: string
+    ) => Promise<{ ok: true; theme: ThemeDefinition } | { ok: false; error: string }>;
+    onRemoveUnlocked: () => void;
+  };
 }
 
 export function AdminImportModal({
@@ -41,6 +56,7 @@ export function AdminImportModal({
   deckMode,
   onDeckChanged,
   onClose,
+  themeSection,
 }: AdminImportModalProps) {
   const [jsonInput, setJsonInput] = useState('');
   const [importMode, setImportMode] = useState<'merged' | 'replaced'>('merged');
@@ -152,9 +168,36 @@ export function AdminImportModal({
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#101324] p-5 shadow-2xl sm:p-6"
+        style={{
+          background: 'var(--t-surface)',
+          borderColor: 'var(--t-border)',
+          borderWidth: 'var(--t-border-width)',
+          borderRadius: 'var(--t-radius)',
+          color: 'var(--t-text)',
+        }}
+        className="animate-pop-in relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Theme Selector Section */}
+        {themeSection && (
+          <div
+            style={{ borderColor: 'var(--t-border)' }}
+            className="mb-5 border-b pb-5"
+          >
+            <ThemeSelector
+              language={language}
+              availableThemes={themeSection.availableThemes}
+              activeThemeId={themeSection.activeThemeId}
+              followHost={themeSection.followHost}
+              isGuestInRoom={themeSection.isGuestInRoom}
+              hasUnlockedHiddenThemes={themeSection.hasUnlockedHiddenThemes}
+              onSelectTheme={themeSection.onSelectTheme}
+              onToggleFollowHost={themeSection.onToggleFollowHost}
+              onUnlockCode={themeSection.onUnlockCode}
+              onRemoveUnlocked={themeSection.onRemoveUnlocked}
+            />
+          </div>
+        )}
         {/* Header */}
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">

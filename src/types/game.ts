@@ -101,6 +101,7 @@ export interface GameRoom {
   createdAt: number;
   updatedAt: number;
   hostId: string;
+  themeId?: string;
   selectedCategories: CategoryId[];
   unlockedByHost: CategoryId[]; // Host's unlocked premium packs shared with whole room
   players: Player[];

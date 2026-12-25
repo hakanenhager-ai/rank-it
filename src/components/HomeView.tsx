@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ArrowRight, Crown, Play, Users } from 'lucide-react';
 import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { getDeckBreakdown } from '@/lib/deck';
 import { Card, CategoryId, Language } from '@/types/game';
+import { ThemeDefinition } from '@/types/theme';
 import { CategoryPicker } from './CategoryPicker';
+import { ThemeSelector } from './ThemeSelector';
 
 interface HomeViewProps {
   language: Language;
@@ -15,7 +17,15 @@ interface HomeViewProps {
   initialJoinCode?: string;
   unlockedCategories: CategoryId[];
   deck: Card[];
-  onHostRoom: (name: string, categories: CategoryId[]) => Promise<unknown>;
+  activeTheme: ThemeDefinition;
+  availableThemes: ThemeDefinition[];
+  hasUnlockedHiddenThemes: boolean;
+  onSelectTheme: (themeId: string) => void;
+  onUnlockThemeCode: (
+    code: string
+  ) => Promise<{ ok: true; theme: ThemeDefinition } | { ok: false; error: string }>;
+  onRemoveUnlockedThemes: () => void;
+  onHostRoom: (name: string, categories: CategoryId[], themeId?: string) => Promise<unknown>;
   onJoinRoom: (code: string, name: string) => Promise<boolean>;
   onRequestUnlock: (catId: CategoryId) => void;
   onOpenCustomManager: () => void;
@@ -27,6 +37,12 @@ export function HomeView({
   initialJoinCode = '',
   unlockedCategories,
   deck,
+  activeTheme,
+  availableThemes,
+  hasUnlockedHiddenThemes,
+  onSelectTheme,
+  onUnlockThemeCode,
+  onRemoveUnlockedThemes,
   onHostRoom,
   onJoinRoom,
   onRequestUnlock,
@@ -38,6 +54,25 @@ export function HomeView({
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(FREE_CATEGORY_IDS);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Apply theme-specific category defaults (e.g. CellMark disables 18+/Provocative/Romance & enables Office Life)
+  useEffect(() => {
+    if (
+      !activeTheme.defaultDisabledCategories?.length &&
+      !activeTheme.defaultEnabledCategories?.length
+    ) {
+      return;
+    }
+    setSelectedCategories((prev) => {
+      const disabled = new Set(activeTheme.defaultDisabledCategories ?? []);
+      const enabled = activeTheme.defaultEnabledCategories ?? [];
+      const next = prev.filter((id) => !disabled.has(id));
+      for (const id of enabled) {
+        if (!next.includes(id)) next.push(id);
+      }
+      return next.length > 0 ? next : ['food-drink'];
+    });
+  }, [activeTheme.id, activeTheme.defaultDisabledCategories, activeTheme.defaultEnabledCategories]);
 
   const deckCounts = useMemo(() => getDeckBreakdown(deck), [deck]);
 
@@ -66,7 +101,7 @@ export function HomeView({
     }
     setIsSubmitting(true);
     try {
-      await onHostRoom(name.trim(), validSelected);
+      await onHostRoom(name.trim(), validSelected, activeTheme.id);
     } finally {
       setIsSubmitting(false);
     }
@@ -99,20 +134,32 @@ export function HomeView({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-16 pt-4">
       {/* Mode Switcher */}
-      <div className="glass-panel rounded-3xl p-4 sm:p-6">
-        <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-black/30 p-1.5">
+      <div className="glass-panel p-4 sm:p-6">
+        <div
+          style={{
+            borderColor: 'var(--t-border)',
+            borderWidth: 'var(--t-border-width)',
+            borderRadius: 'var(--t-radius-card)',
+            backgroundColor: 'var(--t-surface-muted)',
+          }}
+          className="mb-5 grid grid-cols-2 gap-1.5 p-1.5"
+        >
           <button
             type="button"
             onClick={() => {
               setMode('host');
               setError(null);
             }}
-            className={cn(
-              'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition sm:text-sm',
+            style={
               mode === 'host'
-                ? 'bg-gradient-to-r from-violet-500 to-pink-500 text-white shadow-lg'
-                : 'text-white/60 hover:text-white'
-            )}
+                ? {
+                    background: 'var(--t-primary-bg)',
+                    color: 'var(--t-primary-text)',
+                    borderRadius: 'var(--t-radius-card)',
+                  }
+                : { color: 'var(--t-text-muted)' }
+            }
+            className="flex items-center justify-center gap-2 py-2.5 text-xs font-bold transition sm:text-sm"
           >
             <Crown className="h-4 w-4" />
             {t(language, 'createRoom')}
@@ -123,12 +170,16 @@ export function HomeView({
               setMode('join');
               setError(null);
             }}
-            className={cn(
-              'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition sm:text-sm',
+            style={
               mode === 'join'
-                ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg'
-                : 'text-white/60 hover:text-white'
-            )}
+                ? {
+                    background: 'var(--t-primary-bg)',
+                    color: 'var(--t-primary-text)',
+                    borderRadius: 'var(--t-radius-card)',
+                  }
+                : { color: 'var(--t-text-muted)' }
+            }
+            className="flex items-center justify-center gap-2 py-2.5 text-xs font-bold transition sm:text-sm"
           >
             <Users className="h-4 w-4" />
             {t(language, 'joinRoom')}
@@ -138,7 +189,7 @@ export function HomeView({
         {mode === 'host' ? (
           <form onSubmit={handleHostSubmit} className="space-y-5">
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/65">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider opacity-75">
                 {t(language, 'yourName')}
               </label>
               <input
@@ -147,7 +198,14 @@ export function HomeView({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t(language, 'yourNamePlaceholder')}
-                className="w-full rounded-2xl border border-white/12 bg-black/35 px-4 py-3 text-base font-semibold text-white placeholder:text-white/30 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                style={{
+                  borderColor: 'var(--t-border)',
+                  borderWidth: 'var(--t-border-width)',
+                  borderRadius: 'var(--t-radius-card)',
+                  backgroundColor: 'var(--t-surface-elevated)',
+                  color: 'var(--t-text)',
+                }}
+                className="w-full px-4 py-3 text-base font-semibold focus:outline-none"
               />
             </div>
 
@@ -159,14 +217,36 @@ export function HomeView({
               onRequestUnlock={onRequestUnlock}
               onOpenCustomManager={onOpenCustomManager}
               deckCounts={deckCounts}
+              monochromeTheme={Boolean(activeTheme.tokens.monochromeCategoryTint)}
             />
 
-            <p className="text-center text-xs text-white/45">
+            <ThemeSelector
+              language={language}
+              availableThemes={availableThemes}
+              activeThemeId={activeTheme.id}
+              followHost={true}
+              isGuestInRoom={false}
+              hasUnlockedHiddenThemes={hasUnlockedHiddenThemes}
+              onSelectTheme={onSelectTheme}
+              onToggleFollowHost={() => {}}
+              onUnlockCode={onUnlockThemeCode}
+              onRemoveUnlocked={onRemoveUnlockedThemes}
+            />
+
+            <p className="text-center text-xs opacity-60">
               {t(language, 'hostSharesPremium')}
             </p>
 
             {error && (
-              <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+              <div
+                style={{
+                  borderColor: 'var(--t-border)',
+                  backgroundColor: 'var(--t-accent-bg)',
+                  color: 'var(--t-accent-text)',
+                  borderRadius: 'var(--t-radius-card)',
+                }}
+                className="border px-3.5 py-2.5 text-xs font-semibold"
+              >
                 {error}
               </div>
             )}
@@ -174,7 +254,16 @@ export function HomeView({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 via-pink-500 to-amber-400 px-6 py-4 font-[family-name:var(--font-display)] text-base font-black text-white shadow-xl shadow-pink-500/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+              style={{
+                background: 'var(--t-primary-bg)',
+                color: 'var(--t-primary-text)',
+                borderColor: 'var(--t-primary-border)',
+                borderWidth: 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+                boxShadow:
+                  activeTheme.layoutVariant === 'pop-blocks' ? '6px 6px 0 #000' : undefined,
+              }}
+              className="theme-font-display flex w-full items-center justify-center gap-2 px-6 py-4 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98] disabled:opacity-60"
             >
               <Play className="h-5 w-5 fill-current" />
               {t(language, 'createBtn')}
@@ -183,7 +272,7 @@ export function HomeView({
         ) : (
           <form onSubmit={handleJoinSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/65">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider opacity-75">
                 {t(language, 'yourName')}
               </label>
               <input
@@ -192,12 +281,19 @@ export function HomeView({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t(language, 'yourNamePlaceholder')}
-                className="w-full rounded-2xl border border-white/12 bg-black/35 px-4 py-3 text-base font-semibold text-white placeholder:text-white/30 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                style={{
+                  borderColor: 'var(--t-border)',
+                  borderWidth: 'var(--t-border-width)',
+                  borderRadius: 'var(--t-radius-card)',
+                  backgroundColor: 'var(--t-surface-elevated)',
+                  color: 'var(--t-text)',
+                }}
+                className="w-full px-4 py-3 text-base font-semibold focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/65">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider opacity-75">
                 {t(language, 'roomCodeLabel')}
               </label>
               <input
@@ -207,12 +303,27 @@ export function HomeView({
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 placeholder={t(language, 'roomCodePlaceholder')}
-                className="w-full rounded-2xl border border-white/12 bg-black/35 px-4 py-3.5 text-center font-[family-name:var(--font-display)] text-3xl font-black tracking-[0.4em] text-emerald-300 placeholder:text-white/20 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                style={{
+                  borderColor: 'var(--t-border)',
+                  borderWidth: 'var(--t-border-width)',
+                  borderRadius: 'var(--t-radius-card)',
+                  backgroundColor: 'var(--t-surface-elevated)',
+                  color: 'var(--t-text)',
+                }}
+                className="theme-font-display w-full px-4 py-3.5 text-center text-3xl font-black tracking-[0.4em] focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+              <div
+                style={{
+                  borderColor: 'var(--t-border)',
+                  backgroundColor: 'var(--t-accent-bg)',
+                  color: 'var(--t-accent-text)',
+                  borderRadius: 'var(--t-radius-card)',
+                }}
+                className="border px-3.5 py-2.5 text-xs font-semibold"
+              >
                 {error}
               </div>
             )}
@@ -220,7 +331,16 @@ export function HomeView({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 px-6 py-4 font-[family-name:var(--font-display)] text-base font-black text-slate-950 shadow-xl shadow-emerald-500/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+              style={{
+                background: 'var(--t-primary-bg)',
+                color: 'var(--t-primary-text)',
+                borderColor: 'var(--t-primary-border)',
+                borderWidth: 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+                boxShadow:
+                  activeTheme.layoutVariant === 'pop-blocks' ? '6px 6px 0 #000' : undefined,
+              }}
+              className="theme-font-display flex w-full items-center justify-center gap-2 px-6 py-4 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98] disabled:opacity-60"
             >
               {t(language, 'joinBtn')}
               <ArrowRight className="h-5 w-5" />

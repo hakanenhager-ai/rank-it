@@ -30,10 +30,11 @@ export interface GameStoreState {
   setLanguage: (lang: Language) => void;
   toggleUnlockedCategory: (catId: CategoryId, unlock?: boolean) => Promise<void>;
   refreshDeck: () => void;
-  hostRoom: (name: string, categories: CategoryId[]) => Promise<GameRoom>;
+  hostRoom: (name: string, categories: CategoryId[], themeId?: string) => Promise<GameRoom>;
   joinRoom: (code: string, name: string) => Promise<{ ok: true; room: GameRoom } | { ok: false }>;
   leaveRoom: () => void;
   updateRoomCategories: (categories: CategoryId[]) => Promise<void>;
+  updateRoomTheme: (themeId: string) => Promise<void>;
   simulateNewPlayer: (customName?: string) => Promise<void>;
   switchActivePlayer: (playerId: string) => void;
   startRound: () => Promise<void>;
@@ -165,7 +166,7 @@ export function useGameStore(): GameStoreState {
     }
   }, []);
 
-  const hostRoom = useCallback(async (name: string, categories: CategoryId[]) => {
+  const hostRoom = useCallback(async (name: string, categories: CategoryId[], themeId?: string) => {
     const prefs = gameStorage.getPreferences();
     const nextPrefs: LocalPreferences = { ...prefs, lastPlayerName: name.trim() };
     gameStorage.savePreferences(nextPrefs);
@@ -177,6 +178,7 @@ export function useGameStore(): GameStoreState {
       selectedCategories: categories,
       unlockedByHost: prefs.unlockedCategories,
       existingCodes,
+      themeId,
     });
     gameStorage.saveActiveSession({ roomCode: newRoom.code, playerId: hostPlayer.id });
     setRoom(newRoom);
@@ -217,6 +219,21 @@ export function useGameStore(): GameStoreState {
       const updated: GameRoom = {
         ...latest,
         selectedCategories: categories,
+        updatedAt: Date.now(),
+      };
+      setRoom(updated);
+      await roomRepository.saveRoom(updated);
+    },
+    [room]
+  );
+
+  const updateRoomTheme = useCallback(
+    async (themeId: string) => {
+      if (!room) return;
+      const latest = (await roomRepository.fetchRoom(room.code)) ?? room;
+      const updated: GameRoom = {
+        ...latest,
+        themeId,
         updatedAt: Date.now(),
       };
       setRoom(updated);
@@ -344,6 +361,7 @@ export function useGameStore(): GameStoreState {
     joinRoom,
     leaveRoom,
     updateRoomCategories,
+    updateRoomTheme,
     simulateNewPlayer,
     switchActivePlayer,
     startRound,

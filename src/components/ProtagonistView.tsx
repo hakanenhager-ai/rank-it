@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Crown, EyeOff, Lock, RefreshCw } from 'lucide-react';
 import { t } from '@/i18n';
 import { Card, CategoryId, GameRoom, Language } from '@/types/game';
+import { ThemeDefinition } from '@/types/theme';
 import { RankingBoard } from './RankingBoard';
 import { SwapCardModal } from './SwapCardModal';
 
@@ -12,6 +13,7 @@ interface ProtagonistViewProps {
   activePlayerId: string;
   deck: Card[];
   language: Language;
+  theme: ThemeDefinition;
   localOrder: string[];
   onChangeOrder: (nextIds: string[]) => void;
   onSwapCard: (slotIndex: number, targetCategory: CategoryId | 'random') => void;
@@ -23,6 +25,7 @@ export function ProtagonistView({
   activePlayerId,
   deck,
   language,
+  theme,
   localOrder,
   onChangeOrder,
   onSwapCard,
@@ -83,21 +86,34 @@ export function ProtagonistView({
       {/* Compact top status strip (no box) */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-amber-200">
+          <span
+            style={{
+              backgroundColor: 'var(--t-accent-bg)',
+              color: 'var(--t-accent-text)',
+            }}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-wider"
+          >
             <Crown className="h-3 w-3" />
             {t(language, 'protagonistRole')} · {protagonist?.name}
           </span>
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/75">
+          <span
+            style={{
+              backgroundColor: 'var(--t-surface-muted)',
+              color: 'var(--t-text)',
+            }}
+            className="rounded-full px-2.5 py-1 text-[11px] font-bold"
+          >
             {t(language, 'roundBadge', { num: round.roundNumber })}
           </span>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
-            round.swapsRemaining > 0
-              ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
-              : 'border-white/10 bg-white/5 text-white/40'
-          }`}
+          style={{
+            borderColor: 'var(--t-border)',
+            backgroundColor: 'var(--t-surface-muted)',
+            color: 'var(--t-text)',
+          }}
+          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold"
         >
           <RefreshCw className="h-3 w-3" />
           {round.swapsRemaining > 0
@@ -110,6 +126,9 @@ export function ProtagonistView({
       <RankingBoard
         cards={orderedCards}
         language={language}
+        layoutVariant={theme.layoutVariant}
+        rankColors={theme.tokens.rankColors}
+        rankTextColors={theme.tokens.rankTextColors}
         onChangeOrder={onChangeOrder}
         onRequestSwapCard={(idx) => setSwapSlotIndex(idx)}
         swapsRemaining={round.swapsRemaining}
@@ -120,7 +139,15 @@ export function ProtagonistView({
         type="button"
         onClick={() => onLockRanking(localOrder)}
         disabled={orderedCards.length !== 5}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 px-6 py-4 font-[family-name:var(--font-display)] text-base font-black text-white shadow-xl shadow-rose-500/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
+        style={{
+          background: 'var(--t-primary-bg)',
+          color: 'var(--t-primary-text)',
+          borderColor: 'var(--t-primary-border)',
+          borderWidth: 'var(--t-border-width)',
+          borderRadius: 'var(--t-radius-card)',
+          boxShadow: theme.layoutVariant === 'pop-blocks' ? '6px 6px 0 #000' : undefined,
+        }}
+        className="theme-font-display flex w-full items-center justify-center gap-2 px-6 py-4 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98] disabled:opacity-40"
       >
         <Lock className="h-5 w-5" />
         {t(language, 'lockRankingBtn')}

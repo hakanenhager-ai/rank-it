@@ -18,6 +18,7 @@ import {
   Language,
   PERFECT_MATCH_BONUS,
 } from '@/types/game';
+import { ThemeDefinition } from '@/types/theme';
 import { PlayingCard } from './PlayingCard';
 
 interface RevealViewProps {
@@ -25,6 +26,7 @@ interface RevealViewProps {
   activePlayerId: string;
   deck: Card[];
   language: Language;
+  theme: ThemeDefinition;
   onFlipSlot: (slotIndex: number) => void;
   onFlipAll: () => void;
   onNextRound: () => void;
@@ -35,6 +37,7 @@ export function RevealView({
   activePlayerId,
   deck,
   language,
+  theme,
   onFlipSlot,
   onFlipAll,
   onNextRound,
@@ -153,6 +156,9 @@ export function RevealView({
                 onClick={isHost ? () => onFlipSlot(idx) : undefined}
                 lockedHint={!isHost ? t(language, 'waitingHostReveal') : undefined}
                 variant="flip-wide"
+                layoutVariant={theme.layoutVariant}
+                rankColors={theme.tokens.rankColors}
+                rankTextColors={theme.tokens.rankTextColors}
               />
 
               {/* Per-card reveal feedback strip */}
@@ -309,7 +315,14 @@ export function RevealView({
           <button
             type="button"
             onClick={onNextRound}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 px-6 py-4 font-[family-name:var(--font-display)] text-base font-black text-slate-950 shadow-xl shadow-emerald-500/25 transition hover:brightness-105 active:scale-[0.98]"
+            style={{
+              background: 'var(--t-primary-bg)',
+              color: 'var(--t-primary-text)',
+              borderColor: 'var(--t-primary-border)',
+              borderWidth: 'var(--t-border-width)',
+              borderRadius: 'var(--t-radius-card)',
+            }}
+            className="theme-font-display flex w-full items-center justify-center gap-2 px-6 py-4 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98]"
           >
             <span>{t(language, 'nextRoundBtn', { nextName: nextProtagonistName })}</span>
             <ArrowRight className="h-5 w-5" />

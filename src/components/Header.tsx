@@ -3,10 +3,12 @@
 import { Cloud, CloudOff, Crown, HelpCircle, LogOut, Settings2 } from 'lucide-react';
 import { t } from '@/i18n';
 import { Language } from '@/types/game';
+import { ThemeDefinition } from '@/types/theme';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface HeaderProps {
   language: Language;
+  theme: ThemeDefinition;
   onLanguageChange: (lang: Language) => void;
   onOpenAdmin: () => void;
   onOpenRules: () => void;
@@ -17,6 +19,7 @@ interface HeaderProps {
 
 export function Header({
   language,
+  theme,
   onLanguageChange,
   onOpenAdmin,
   onOpenRules,
@@ -24,37 +27,95 @@ export function Header({
   isCloudEnabled = false,
   onLeaveRoom,
 }: HeaderProps) {
+  const isMidnight = theme.layoutVariant === 'midnight';
+  const hasBrandLogo = Boolean(theme.brandLogoUrl);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-white/8 bg-[#07080f]/80 backdrop-blur-xl">
+    <header
+      style={{
+        backgroundColor: hasBrandLogo
+          ? '#ffffff'
+          : isMidnight
+            ? 'rgba(7, 8, 15, 0.82)'
+            : 'var(--t-surface)',
+        borderBottomWidth: 'var(--t-border-width)',
+        borderBottomColor: 'var(--t-border)',
+        color: hasBrandLogo ? '#00421B' : 'var(--t-text)',
+      }}
+      className="sticky top-0 z-30 backdrop-blur-xl"
+    >
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5">
         {/* Brand */}
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 via-violet-500 to-amber-400 shadow-lg shadow-pink-500/20">
-            <Crown className="h-5 w-5 text-white" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate font-[family-name:var(--font-display)] text-sm font-black tracking-tight text-white sm:text-base">
-              {t(language, 'appName')}
-            </p>
-            {roomCode && (
-              <p className="text-[11px] font-bold tracking-wider text-emerald-300">
-                {t(language, 'roomLabel')}: #{roomCode}
-              </p>
-            )}
-          </div>
+          {hasBrandLogo ? (
+            <div className="flex items-center gap-3 bg-white py-0.5 pr-2">
+              {/* Unmodified logo on white background with clear space */}
+              <img
+                src={theme.brandLogoUrl}
+                alt={theme.brandLogoAlt || 'Brand'}
+                className="h-8 w-auto object-contain"
+              />
+              {roomCode && (
+                <span
+                  style={{ color: 'var(--t-text-muted)' }}
+                  className="text-xs font-bold tracking-wider"
+                >
+                  {t(language, 'roomLabel')} {roomCode}
+                </span>
+              )}
+            </div>
+          ) : (
+            <>
+              {isMidnight && (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 via-violet-500 to-amber-400 shadow-lg shadow-pink-500/20">
+                  <Crown className="h-5 w-5 text-white" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <p
+                  style={{ fontFamily: 'var(--t-font-display)' }}
+                  className="truncate text-base font-black tracking-tight sm:text-lg"
+                >
+                  {theme.uppercaseTitle
+                    ? t(language, 'appName').toUpperCase()
+                    : t(language, 'appName')}
+                </p>
+                {roomCode && (
+                  <p
+                    style={{
+                      color: isMidnight ? '#6ee7b7' : 'var(--t-text-muted)',
+                    }}
+                    className="text-[11px] font-bold tracking-wider"
+                  >
+                    {t(language, 'roomLabel')}: #{roomCode}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Right controls */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <span
             title={isCloudEnabled ? 'Supabase Realtime active' : 'Local storage mode'}
-            className={`hidden items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold sm:inline-flex ${
-              isCloudEnabled
-                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
-                : 'border-white/10 bg-white/5 text-white/45'
-            }`}
+            style={{
+              borderColor: 'var(--t-border)',
+              borderWidth: '1px',
+              backgroundColor: 'var(--t-surface-muted)',
+              color: isMidnight
+                ? isCloudEnabled
+                  ? '#a7f3d0'
+                  : 'rgba(255,255,255,0.5)'
+                : 'var(--t-text)',
+            }}
+            className="hidden items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold sm:inline-flex"
           >
-            {isCloudEnabled ? <Cloud className="h-3 w-3" /> : <CloudOff className="h-3 w-3" />}
+            {isCloudEnabled ? (
+              <Cloud className="h-3 w-3" />
+            ) : (
+              <CloudOff className="h-3 w-3" />
+            )}
             {isCloudEnabled ? 'Cloud' : 'Local'}
           </span>
 
@@ -63,9 +124,15 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAdmin}
-            title={t(language, 'importCards')}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-white/6 text-white/70 transition hover:border-white/25 hover:bg-white/12 hover:text-white active:scale-95"
-            aria-label={t(language, 'importCards')}
+            title={t(language, 'settings')}
+            style={{
+              borderColor: 'var(--t-border)',
+              borderWidth: 'var(--t-border-width)',
+              backgroundColor: 'var(--t-surface-muted)',
+              color: 'var(--t-text)',
+            }}
+            className="flex h-9 w-9 items-center justify-center rounded-full transition hover:opacity-80 active:scale-95"
+            aria-label={t(language, 'settings')}
           >
             <Settings2 className="h-4 w-4" />
           </button>
@@ -74,7 +141,13 @@ export function Header({
             type="button"
             onClick={onOpenRules}
             title={t(language, 'rulesTitle')}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-cyan-400/25 bg-cyan-500/10 text-cyan-200 transition hover:border-cyan-400/45 hover:bg-cyan-500/20 active:scale-95"
+            style={{
+              borderColor: 'var(--t-border)',
+              borderWidth: 'var(--t-border-width)',
+              backgroundColor: 'var(--t-accent-bg)',
+              color: 'var(--t-accent-text)',
+            }}
+            className="flex h-9 w-9 items-center justify-center rounded-full transition hover:opacity-80 active:scale-95"
             aria-label={t(language, 'rulesTitle')}
           >
             <HelpCircle className="h-4 w-4" />
@@ -85,7 +158,15 @@ export function Header({
               type="button"
               onClick={onLeaveRoom}
               title={t(language, 'leaveRoom')}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-rose-400/25 bg-rose-500/10 text-rose-300 transition hover:bg-rose-500/20 active:scale-95"
+              style={{
+                borderColor: 'var(--t-border)',
+                borderWidth: 'var(--t-border-width)',
+                backgroundColor: isMidnight
+                  ? 'rgba(244, 63, 94, 0.14)'
+                  : 'var(--t-surface-muted)',
+                color: isMidnight ? '#fda4af' : 'var(--t-text)',
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-full transition hover:opacity-80 active:scale-95"
               aria-label={t(language, 'leaveRoom')}
             >
               <LogOut className="h-3.5 w-3.5" />

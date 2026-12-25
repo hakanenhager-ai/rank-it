@@ -3,13 +3,29 @@
 :root {
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bg-obsidian: #07080f;
-  --bg-surface: #111322;
-  --bg-elevated: #191d33;
-  --accent-coral: #ff5c7c;
-  --accent-amber: #ffb547;
-  --accent-violet: #8b5cf6;
-  --accent-emerald: #2dd4bf;
+  --t-bg: #07080f;
+  --t-bg-gradient:
+    radial-gradient(ellipse 65% 45% at 15% -5%, rgba(139, 92, 246, 0.28), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(255, 92, 124, 0.22), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 50% 105%, rgba(45, 212, 191, 0.14), transparent 60%);
+  --t-surface: rgba(17, 20, 38, 0.82);
+  --t-surface-elevated: #191d33;
+  --t-surface-muted: rgba(255, 255, 255, 0.06);
+  --t-text: #f4f6fb;
+  --t-text-muted: rgba(244, 246, 251, 0.65);
+  --t-border: rgba(255, 255, 255, 0.12);
+  --t-border-width: 1px;
+  --t-radius: 1.25rem;
+  --t-radius-card: 1rem;
+  --t-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --t-primary-bg: linear-gradient(90deg, #ec4899, #f43f5e, #fbbf24);
+  --t-primary-text: #ffffff;
+  --t-primary-border: transparent;
+  --t-accent-bg: rgba(139, 92, 246, 0.2);
+  --t-accent-text: #ddd6fe;
+  --t-focus-ring: rgba(139, 92, 246, 0.45);
+  --t-font-display: var(--font-display);
+  --t-font-body: var(--font-sans);
 }
 
 * {
@@ -18,18 +34,16 @@
 
 html,
 body {
-  background-color: var(--bg-obsidian);
-  color: #f4f6fb;
+  background-color: var(--t-bg);
+  color: var(--t-text);
+  font-family: var(--t-font-body);
   min-height: 100dvh;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-image:
-    radial-gradient(ellipse 65% 45% at 15% -5%, rgba(139, 92, 246, 0.28), transparent 60%),
-    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(255, 92, 124, 0.22), transparent 60%),
-    radial-gradient(ellipse 50% 45% at 50% 105%, rgba(45, 212, 191, 0.14), transparent 60%);
+  background-image: var(--t-bg-gradient);
   background-attachment: fixed;
 }
 
@@ -73,13 +87,41 @@ body {
   background-size: 36px 36px;
 }
 
-/* Tactile glass panel */
-.glass-panel {
-  background: rgba(17, 20, 38, 0.78);
+/* Tactile theme panel */
+.glass-panel,
+.theme-panel {
+  background: var(--t-surface);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  border: var(--t-border-width) solid var(--t-border);
+  border-radius: var(--t-radius);
+  box-shadow: var(--t-shadow);
+  color: var(--t-text);
+}
+
+.theme-btn-primary {
+  background: var(--t-primary-bg);
+  color: var(--t-primary-text);
+  border: var(--t-border-width) solid var(--t-primary-border);
+  border-radius: var(--t-radius-card);
+  font-family: var(--t-font-display);
+}
+
+.theme-font-display {
+  font-family: var(--t-font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-pop-in,
+  .animate-card-deal,
+  .animate-pulse-glow {
+    animation: none !important;
+  }
+  .card-inner,
+  .paper-card {
+    transition: none !important;
+  }
 }
 
 /* Animations */

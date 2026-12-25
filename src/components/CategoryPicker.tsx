@@ -15,6 +15,7 @@ interface CategoryPickerProps {
   onRequestUnlock: (catId: CategoryId) => void;
   onOpenCustomManager?: () => void;
   deckCounts?: Record<CategoryId, number>;
+  monochromeTheme?: boolean;
 }
 
 export function CategoryPicker({
@@ -25,6 +26,7 @@ export function CategoryPicker({
   onRequestUnlock,
   onOpenCustomManager,
   deckCounts,
+  monochromeTheme = false,
 }: CategoryPickerProps) {
   const toggleCategory = (catId: CategoryId, isLocked: boolean) => {
     if (isLocked) {
@@ -89,37 +91,30 @@ export function CategoryPicker({
               key={cat.id}
               type="button"
               onClick={() => toggleCategory(cat.id, !isUnlocked)}
-              className={cn(
-                'group relative flex items-start gap-2 overflow-hidden rounded-2xl border p-2.5 text-left transition-all duration-200 active:scale-[0.98] sm:gap-3 sm:p-3.5',
-                isSelected
-                  ? 'border-white/40 bg-[#1a1f3a] shadow-lg'
-                  : isUnlocked
-                    ? 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
-                    : 'border-rose-400/25 bg-[#191224]/80 hover:border-rose-400/50'
-              )}
-              style={
-                isSelected
-                  ? {
-                      borderColor: cat.border,
-                      boxShadow: `0 8px 24px -8px ${cat.accentSoft}`,
-                    }
-                  : undefined
-              }
+              style={{
+                borderRadius: 'var(--t-radius-card)',
+                borderWidth: 'var(--t-border-width)',
+                borderColor: isSelected
+                  ? monochromeTheme
+                    ? 'var(--t-text)'
+                    : 'var(--t-text)'
+                  : 'var(--t-border)',
+                backgroundColor: isSelected
+                  ? 'var(--t-accent-bg)'
+                  : 'var(--t-surface-muted)',
+                color: 'var(--t-text)',
+              }}
+              className="group relative flex items-start gap-2 overflow-hidden p-2.5 text-left transition-all duration-200 active:scale-[0.98] sm:gap-3 sm:p-3.5"
             >
-              <div
-                className={cn(
-                  'pointer-events-none absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity',
-                  cat.gradient,
-                  isSelected ? 'opacity-100' : 'group-hover:opacity-50'
-                )}
-              />
-
               {/* Icon circle */}
               <div
-                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 sm:h-10 sm:w-10"
+                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10"
                 style={{
-                  backgroundColor: cat.accentSoft,
-                  color: cat.accent,
+                  borderColor: 'var(--t-border)',
+                  backgroundColor: monochromeTheme
+                    ? 'var(--t-surface)'
+                    : cat.accentSoft,
+                  color: monochromeTheme ? 'var(--t-text)' : cat.accent,
                 }}
               >
                 <CategoryIcon name={cat.iconName} className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -128,27 +123,42 @@ export function CategoryPicker({
               {/* Text */}
               <div className="relative min-w-0 flex-1">
                 <div className="flex items-center gap-1">
-                  <span className="truncate font-[family-name:var(--font-display)] text-xs font-bold text-white sm:text-sm">
+                  <span className="theme-font-display truncate text-xs font-bold sm:text-sm">
                     {getLocalizedText(cat.label, language)}
                   </span>
                 </div>
-                <p className="mt-0.5 hidden line-clamp-1 text-xs text-white/55 sm:block">
+                <p className="mt-0.5 hidden line-clamp-1 text-xs opacity-65 sm:block">
                   {getLocalizedText(cat.description, language)}
                 </p>
                 <div className="mt-1.5 flex items-center gap-2 text-[10px] font-semibold">
-                  <span className="text-white/45">{t(language, 'cardsCount', { count: cardCount })}</span>
+                  <span className="opacity-60">{t(language, 'cardsCount', { count: cardCount })}</span>
                   {!isUnlocked ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-rose-200">
+                    <span
+                      style={{
+                        backgroundColor: 'var(--t-surface-elevated)',
+                        color: 'var(--t-text)',
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                    >
                       <Lock className="h-2.5 w-2.5" />
                       {t(language, 'lockedBadge')}
                     </span>
                   ) : cat.isPremium ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-emerald-200">
+                    <span
+                      style={{
+                        backgroundColor: 'var(--t-accent-bg)',
+                        color: 'var(--t-accent-text)',
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                    >
                       <Unlock className="h-2.5 w-2.5" />
                       {t(language, 'unlockedBadge')}
                     </span>
                   ) : (
-                    <span className="rounded-full bg-white/8 px-2 py-0.5 text-white/55">
+                    <span
+                      style={{ backgroundColor: 'var(--t-surface-elevated)' }}
+                      className="rounded-full px-2 py-0.5 opacity-75"
+                    >
                       {t(language, 'freeBadge')}
                     </span>
                   )}
@@ -168,7 +178,12 @@ export function CategoryPicker({
                           onOpenCustomManager();
                         }
                       }}
-                      className="rounded-full border border-indigo-400/45 bg-indigo-500/25 px-2 py-0.5 text-indigo-100 transition hover:bg-indigo-500/40"
+                      style={{
+                        borderColor: 'var(--t-border)',
+                        backgroundColor: 'var(--t-surface)',
+                        color: 'var(--t-text)',
+                      }}
+                      className="rounded-full border px-2 py-0.5 transition hover:opacity-80"
                     >
                       {t(language, 'customManageBtn', { count: cardCount })}
                     </span>
@@ -179,17 +194,30 @@ export function CategoryPicker({
               {/* Selection / Lock state indicator */}
               <div className="relative shrink-0 pt-0.5">
                 {!isUnlocked ? (
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full border border-rose-400/40 bg-rose-500/20 text-rose-200">
+                  <div
+                    style={{
+                      borderColor: 'var(--t-border)',
+                      backgroundColor: 'var(--t-surface-elevated)',
+                    }}
+                    className="flex h-6 w-6 items-center justify-center rounded-full border"
+                  >
                     <Lock className="h-3.5 w-3.5" />
                   </div>
                 ) : (
                   <div
-                    className={cn(
-                      'flex h-6 w-6 items-center justify-center rounded-full border transition',
+                    style={
                       isSelected
-                        ? 'border-transparent bg-white text-slate-950'
-                        : 'border-white/20 bg-white/5 text-transparent'
-                    )}
+                        ? {
+                            background: 'var(--t-primary-bg)',
+                            color: 'var(--t-primary-text)',
+                          }
+                        : {
+                            borderColor: 'var(--t-border)',
+                            backgroundColor: 'var(--t-surface)',
+                            color: 'transparent',
+                          }
+                    }
+                    className="flex h-6 w-6 items-center justify-center rounded-full border transition"
                   >
                     <Check className="h-3.5 w-3.5 stroke-[3]" />
                   </div>
