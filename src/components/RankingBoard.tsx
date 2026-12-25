@@ -136,12 +136,16 @@ export function RankingBoard({
   };
 
   const handleHandlePointerDown = (
-    e: React.PointerEvent<HTMLButtonElement>,
+    e: React.PointerEvent<HTMLElement>,
     idx: number
   ) => {
     if (disabled) return;
     e.stopPropagation();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if pointer capture is unsupported
+    }
     setDraggingIndex(idx);
     setHoverIndex(idx);
     setSelectedIndex(null);
@@ -149,7 +153,7 @@ export function RankingBoard({
     movedRef.current = false;
   };
 
-  const handleHandlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handleHandlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (draggingIndex === null) return;
     const dx = e.clientX - pointerStart.current.x;
     const dy = e.clientY - pointerStart.current.y;
@@ -177,7 +181,7 @@ export function RankingBoard({
     }
   };
 
-  const handleHandlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handleHandlePointerUp = (e: React.PointerEvent<HTMLElement>) => {
     if (draggingIndex === null) return;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -191,7 +195,19 @@ export function RankingBoard({
     setHoverIndex(null);
   };
 
+  const getDragSurfaceProps = (idx: number) => ({
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) =>
+      handleHandlePointerDown(e, idx),
+    onPointerMove: handleHandlePointerMove,
+    onPointerUp: handleHandlePointerUp,
+    onPointerCancel: handleHandlePointerUp,
+  });
+
   const handleCardTap = (idx: number) => {
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
     if (disabled || draggingIndex !== null) return;
     if (selectedIndex === null) {
       setSelectedIndex(idx);
@@ -319,7 +335,10 @@ export function RankingBoard({
                   {rank}
                 </div>
 
-                <div className="min-w-0 flex-1">
+                <div
+                  {...getDragSurfaceProps(idx)}
+                  className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                >
                   <p className="text-base font-black leading-tight text-black sm:text-xl">
                     {getLocalizedText(card.text, language)}
                   </p>
@@ -432,7 +451,10 @@ export function RankingBoard({
                     {rank}
                   </div>
 
-                  <div className="min-w-0 flex-1">
+                  <div
+                    {...getDragSurfaceProps(idx)}
+                    className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                  >
                     <p style={{ fontFamily: 'var(--t-font-display)' }} className="text-base font-bold leading-tight sm:text-lg">
                       {getLocalizedText(card.text, language)}
                     </p>
@@ -565,7 +587,10 @@ export function RankingBoard({
                     <GripVertical className="h-4 w-4" />
                   </button>
 
-                  <div className="min-w-0 flex-1">
+                  <div
+                    {...getDragSurfaceProps(idx)}
+                    className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                  >
                     <p style={{ color: cardAccent }} className="text-xs font-semibold">
                       {getLocalizedText(category.label, language)}
                     </p>
@@ -670,7 +695,10 @@ export function RankingBoard({
                   {rank}
                 </span>
 
-                <div className="min-w-0 flex-1">
+                <div
+                  {...getDragSurfaceProps(idx)}
+                  className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                >
                   <p className={cn('font-extrabold leading-tight tracking-tight text-[#111318]', MODERN_TEXT_SIZES[idx])}>
                     {getLocalizedText(card.text, language)}
                   </p>
@@ -778,7 +806,10 @@ export function RankingBoard({
                   {rank}
                 </span>
 
-                <div className="min-w-0 flex-1">
+                <div
+                  {...getDragSurfaceProps(idx)}
+                  className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                >
                   <p style={{ fontFamily: 'var(--t-font-display)' }} className="text-base leading-tight sm:text-lg">
                     {getLocalizedText(card.text, language)}
                   </p>
@@ -885,7 +916,10 @@ export function RankingBoard({
                   {ARCADE_ORDINALS[idx]}
                 </span>
 
-                <div className="min-w-0 flex-1">
+                <div
+                  {...getDragSurfaceProps(idx)}
+                  className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                >
                   <p className="text-xs uppercase leading-relaxed sm:text-sm">
                     {getLocalizedText(card.text, language)}
                   </p>
@@ -992,7 +1026,10 @@ export function RankingBoard({
                   {idx + 1}
                 </div>
 
-                <div className="min-w-0 flex-1">
+                <div
+                  {...getDragSurfaceProps(idx)}
+                  className="touch-drag-card min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                >
                   <div className="mb-1 text-xs font-medium text-[#ffcf1a]">
                     {getLocalizedText(category.label, language)}
                   </div>
@@ -1116,8 +1153,9 @@ export function RankingBoard({
                   </span>
 
                   <div
+                    {...getDragSurfaceProps(idx)}
                     style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-                    className="my-1 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden text-center"
+                    className="touch-drag-card my-1 flex min-h-0 flex-1 cursor-grab flex-col items-center justify-center overflow-hidden text-center active:cursor-grabbing"
                   >
                     <span className="text-xs font-semibold leading-tight sm:text-sm">
                       {getLocalizedText(card.text, language)}
@@ -1238,8 +1276,9 @@ export function RankingBoard({
                   </span>
 
                   <span
+                    {...getDragSurfaceProps(idx)}
                     style={{ fontFamily: 'var(--t-font-display)' }}
-                    className="min-w-0 flex-1 text-base leading-tight text-[#1a1a1d] sm:text-lg"
+                    className="touch-drag-card min-w-0 flex-1 cursor-grab text-base leading-tight text-[#1a1a1d] active:cursor-grabbing sm:text-lg"
                   >
                     {getLocalizedText(card.text, language)}
                   </span>
@@ -1404,7 +1443,10 @@ export function RankingBoard({
                   <span className="text-base leading-none sm:text-lg">{rank}</span>
                 </div>
 
-                <div className="relative min-w-0 flex-1">
+                <div
+                  {...getDragSurfaceProps(idx)}
+                  className="touch-drag-card relative min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+                >
                   <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-base">
                     {getLocalizedText(card.text, language)}
                   </p>
