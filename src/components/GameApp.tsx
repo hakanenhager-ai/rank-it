@@ -75,6 +75,11 @@ export function GameApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roundNumber, roundCardsKey]);
 
+  const { room, activePlayerId, preferences } = store;
+  const language = preferences.language;
+  const isHost = Boolean(room && activePlayerId && room.hostId === activePlayerId);
+  const themeMgr = useThemeManager(room?.code ?? null, room?.themeId, isHost);
+
   if (!store.ready) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
@@ -82,11 +87,6 @@ export function GameApp() {
       </div>
     );
   }
-
-  const { room, activePlayerId, preferences } = store;
-  const language = preferences.language;
-  const isHost = Boolean(room && activePlayerId && room.hostId === activePlayerId);
-  const themeMgr = useThemeManager(room?.code ?? null, room?.themeId, isHost);
 
   const handleSelectTheme = (themeId: string) => {
     themeMgr.selectDeviceTheme(themeId);
