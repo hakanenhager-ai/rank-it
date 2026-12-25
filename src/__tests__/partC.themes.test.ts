@@ -7,6 +7,7 @@ import {
   signThemeToken,
   verifyThemeToken,
 } from '@/lib/themeSecurity.server';
+import { formatSplitFlapRows } from '@/lib/splitFlap';
 import { getHiddenThemeById } from '@/themes/hiddenRegistry.server';
 import {
   getDefaultTheme,
@@ -15,13 +16,36 @@ import {
 } from '@/themes/publicRegistry';
 
 describe('Part C: Theme Registry, Server Code Verification & Rate Limit', () => {
-  it('excludes hidden themes from public registry and falls back to midnight', () => {
+  it('excludes hidden themes from public registry, includes all 9 public themes, and falls back to midnight', () => {
     expect(PUBLIC_THEMES.every((t) => t.visibility === 'public')).toBe(true);
-    expect(getPublicThemeById('midnight')).toBeDefined();
-    expect(getPublicThemeById('pop-blocks')).toBeDefined();
+    const expectedIds = [
+      'physical-cards',
+      'modern-clean',
+      'seventies',
+      'arcade',
+      'pop-blocks',
+      'departure-board',
+      'bauhaus',
+      'mixtape',
+      'midnight',
+    ];
+    for (const id of expectedIds) {
+      expect(getPublicThemeById(id)).toBeDefined();
+    }
+    expect(PUBLIC_THEMES).toHaveLength(9);
     expect(getPublicThemeById('cellmark')).toBeUndefined();
     expect(getPublicThemeById('unknown-theme')).toBeUndefined();
     expect(getDefaultTheme().id).toBe('midnight');
+  });
+
+  it('formats long and accented words cleanly for Departure Board without truncation', () => {
+    const de = formatSplitFlapRows('Verschwörungstheorien');
+    expect(de.cols).toBeGreaterThanOrEqual(20);
+    expect(de.rows.flat().join('').replace(/\s+/g, '')).toBe('VERSCHWÖRUNGSTHEORIEN');
+
+    const fr = formatSplitFlapRows("Portables interdits à l'école");
+    const frJoined = fr.rows.map((r) => r.join('').trim()).filter(Boolean).join(' ');
+    expect(frJoined).toBe("PORTABLES INTERDITS À L'ÉCOLE");
   });
 
   it('keeps hidden themes in server-only registry with monochrome green tokens', () => {

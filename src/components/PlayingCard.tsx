@@ -4,6 +4,7 @@ import { Crown, Sparkles } from 'lucide-react';
 import { getCategoryById } from '@/data/categories';
 import { getLocalizedText, t } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { formatSplitFlapRows } from '@/lib/splitFlap';
 import { Card, Language } from '@/types/game';
 import { RankingLayoutVariant } from '@/types/theme';
 import { CategoryIcon } from './Icons';
@@ -63,25 +64,7 @@ export function PlayingCard({
       <div className={cn('card-inner', isFaceUp && 'is-flipped')}>
         {/* CARD BACK */}
         <div
-          style={
-            layoutVariant === 'pop-blocks'
-              ? {
-                  backgroundColor: '#000000',
-                  color: '#ffffff',
-                  border: '4px solid #000000',
-                  boxShadow: '5px 5px 0 #ffd91f',
-                  borderRadius: '0px',
-                }
-              : layoutVariant === 'paper-reams'
-                ? {
-                    backgroundColor: '#00421B',
-                    color: '#FFFFFF',
-                    border: '2px solid #00421B',
-                    borderRadius: '4px',
-                    boxShadow: '0 4px 10px rgba(0,66,27,0.2)',
-                  }
-                : undefined
-          }
+          style={getCardBackStyle(layoutVariant)}
           className={cn(
             'card-face flex flex-col items-center justify-center p-4 shadow-xl transition',
             layoutVariant === 'midnight' &&
@@ -136,59 +119,16 @@ export function PlayingCard({
         </div>
 
         {/* CARD FRONT */}
-        {layoutVariant === 'pop-blocks' ? (
-          <div
-            style={{
-              backgroundColor: rankColors[rankIdx],
-              color: rankTextColors[rankIdx],
-              border: '4px solid #000000',
-              boxShadow: matched ? '6px 6px 0 #000000' : '4px 4px 0 #000000',
-              borderRadius: '0px',
-              fontFamily: 'var(--t-font-display)',
-            }}
-            className="card-face card-front flex items-center gap-3 px-4 py-3"
-          >
-            {rankBadge !== undefined && (
-              <span className="w-10 shrink-0 text-4xl font-black leading-none text-black">
-                {rankBadge}
-              </span>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-lg font-black leading-tight text-black sm:text-xl">
-                {cardText}
-              </p>
-              <p className="mt-0.5 text-xs font-semibold text-black/80">{categoryLabel}</p>
-            </div>
-          </div>
-        ) : layoutVariant === 'paper-reams' ? (
-          <div
-            style={{
-              backgroundColor: rankColors[rankIdx],
-              color: rankTextColors[rankIdx],
-              border: matched ? '2px solid #2D8E2D' : '1px solid #00421B',
-              borderRadius: '3px',
-              boxShadow: '0 5px 10px rgba(0,66,27,0.2)',
-            }}
-            className="card-face card-front flex items-center gap-3 px-4 py-3"
-          >
-            {rankBadge !== undefined && (
-              <span
-                style={{ fontFamily: 'var(--t-font-display)' }}
-                className="w-8 shrink-0 text-3xl font-bold leading-none"
-              >
-                {rankBadge}
-              </span>
-            )}
-            <div className="min-w-0 flex-1">
-              <p
-                style={{ fontFamily: 'var(--t-font-display)' }}
-                className="text-base font-bold leading-tight sm:text-lg"
-              >
-                {cardText}
-              </p>
-              <p className="mt-0.5 text-xs opacity-85">{categoryLabel}</p>
-            </div>
-          </div>
+        {layoutVariant !== 'midnight' ? (
+          renderThemedCardFront({
+            layoutVariant,
+            cardText,
+            categoryLabel,
+            rankBadge,
+            rankColor: rankColors[rankIdx],
+            rankTextColor: rankTextColors[rankIdx],
+            matched,
+          })
         ) : (
           <div
             style={{
@@ -240,6 +180,408 @@ export function PlayingCard({
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function getCardBackStyle(layoutVariant: RankingLayoutVariant): React.CSSProperties | undefined {
+  switch (layoutVariant) {
+    case 'pop-blocks':
+      return {
+        backgroundColor: '#000000',
+        color: '#ffffff',
+        border: '4px solid #000000',
+        boxShadow: '5px 5px 0 #ffd91f',
+        borderRadius: '0px',
+      };
+    case 'paper-reams':
+      return {
+        backgroundColor: '#00421B',
+        color: '#FFFFFF',
+        border: '2px solid #00421B',
+        borderRadius: '4px',
+        boxShadow: '0 4px 10px rgba(0,66,27,0.2)',
+      };
+    case 'physical-cards':
+      return {
+        backgroundColor: '#2b241d',
+        color: '#fdfbf7',
+        border: '1.5px solid #e2dac9',
+        borderRadius: '14px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+      };
+    case 'modern-clean':
+      return {
+        backgroundColor: '#0f172a',
+        color: '#ffffff',
+        border: '1px solid #334155',
+        borderRadius: '10px',
+      };
+    case 'seventies':
+      return {
+        backgroundColor: '#5b1c12',
+        color: '#fffcf5',
+        border: '2px solid #2b1810',
+        borderRadius: '14px',
+        boxShadow: '3px 3px 0 #2b1810',
+      };
+    case 'arcade':
+      return {
+        backgroundColor: '#120d26',
+        color: '#39ff14',
+        border: '3px solid #39ff14',
+        borderRadius: '4px',
+        boxShadow: '0 0 12px rgba(57,255,20,0.28)',
+      };
+    case 'departure-board':
+      return {
+        backgroundColor: '#16161a',
+        color: '#fbbf24',
+        border: '1.5px solid #2d2d35',
+        borderRadius: '6px',
+      };
+    case 'bauhaus':
+      return {
+        backgroundColor: '#111111',
+        color: '#f4f1ea',
+        border: '3px solid #111111',
+        borderRadius: '0px',
+        boxShadow: '4px 4px 0 #e63946',
+      };
+    case 'mixtape':
+      return {
+        backgroundColor: '#2b2723',
+        color: '#fdf8ec',
+        border: '2px solid #1a1816',
+        borderRadius: '8px',
+        boxShadow: '3px 3px 0 #e85d04',
+      };
+    default:
+      return undefined;
+  }
+}
+
+function renderThemedCardFront({
+  layoutVariant,
+  cardText,
+  categoryLabel,
+  rankBadge,
+  rankColor,
+  rankTextColor,
+  matched,
+}: {
+  layoutVariant: RankingLayoutVariant;
+  cardText: string;
+  categoryLabel: string;
+  rankBadge?: number;
+  rankColor: string;
+  rankTextColor: string;
+  matched: boolean;
+}) {
+  if (layoutVariant === 'pop-blocks') {
+    return (
+      <div
+        style={{
+          backgroundColor: rankColor,
+          color: rankTextColor,
+          border: '4px solid #000000',
+          boxShadow: matched ? '6px 6px 0 #000000' : '4px 4px 0 #000000',
+          borderRadius: '0px',
+          fontFamily: 'var(--t-font-display)',
+        }}
+        className="card-face card-front flex items-center gap-3 px-4 py-3"
+      >
+        {rankBadge !== undefined && (
+          <span className="w-10 shrink-0 text-4xl font-black leading-none text-black">
+            {rankBadge}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-black leading-tight text-black sm:text-xl">{cardText}</p>
+          <p className="mt-0.5 text-xs font-semibold text-black/80">{categoryLabel}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'paper-reams') {
+    return (
+      <div
+        style={{
+          backgroundColor: rankColor,
+          color: rankTextColor,
+          border: matched ? '2px solid #2D8E2D' : '1px solid #00421B',
+          borderRadius: '3px',
+          boxShadow: '0 5px 10px rgba(0,66,27,0.2)',
+        }}
+        className="card-face card-front flex items-center gap-3 px-4 py-3"
+      >
+        {rankBadge !== undefined && (
+          <span
+            style={{ fontFamily: 'var(--t-font-display)' }}
+            className="w-8 shrink-0 text-3xl font-bold leading-none"
+          >
+            {rankBadge}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p
+            style={{ fontFamily: 'var(--t-font-display)' }}
+            className="text-base font-bold leading-tight sm:text-lg"
+          >
+            {cardText}
+          </p>
+          <p className="mt-0.5 text-xs opacity-85">{categoryLabel}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'departure-board') {
+    const { rows, cols } = formatSplitFlapRows(cardText, 14);
+    return (
+      <div
+        style={{
+          backgroundColor: '#16161a',
+          color: '#ffffff',
+          border: matched ? '2px solid #fbbf24' : '1.5px solid #2d2d35',
+          borderRadius: '6px',
+        }}
+        className="card-face card-front flex items-center gap-3 px-3 py-2.5"
+      >
+        {rankBadge !== undefined && (
+          <span
+            style={{ backgroundColor: rankColor, color: rankTextColor }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded font-mono text-sm font-black"
+          >
+            {rankBadge}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-col gap-1">
+            {rows.slice(0, 2).map((row, rIdx) => (
+              <div
+                key={rIdx}
+                style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+                className="grid gap-[2px]"
+              >
+                {row.map((ch, cIdx) => (
+                  <span
+                    key={cIdx}
+                    className="flex h-5 items-center justify-center rounded-[2px] border border-[#2d2d35] bg-[#0c0c0f] font-mono text-[11px] font-bold text-[#fef3c7]"
+                  >
+                    {ch === ' ' ? '\u00A0' : ch}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-gray-400">
+            {categoryLabel}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'bauhaus') {
+    return (
+      <div
+        style={{
+          backgroundColor: '#ffffff',
+          color: '#111111',
+          border: '3px solid #111111',
+          borderRadius: '0px',
+          boxShadow: matched ? '6px 6px 0 #1d3557' : '4px 4px 0 #111111',
+        }}
+        className="card-face card-front flex overflow-hidden"
+      >
+        {rankBadge !== undefined && (
+          <div
+            style={{ backgroundColor: rankColor, color: rankTextColor, borderRight: '3px solid #111111' }}
+            className="flex w-12 shrink-0 items-center justify-center text-2xl font-black"
+          >
+            {rankBadge}
+          </div>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-2">
+          <p
+            style={{ fontFamily: 'var(--t-font-display)' }}
+            className="text-base font-bold leading-tight text-[#111111] sm:text-lg"
+          >
+            {cardText}
+          </p>
+          <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-stone-600">
+            {categoryLabel}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'arcade') {
+    return (
+      <div
+        style={{
+          backgroundColor: '#120d26',
+          color: '#ffffff',
+          border: `3px solid ${rankColor}`,
+          borderRadius: '4px',
+          boxShadow: `0 0 12px color-mix(in srgb, ${rankColor} 35%, transparent)`,
+        }}
+        className="card-face card-front flex items-center gap-3 px-4 py-2.5"
+      >
+        {rankBadge !== undefined && (
+          <span
+            style={{ backgroundColor: rankColor, color: rankTextColor }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm font-mono text-sm font-black"
+          >
+            #{rankBadge}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p
+            style={{ fontFamily: 'var(--t-font-display)' }}
+            className="text-sm font-bold uppercase leading-snug tracking-wide text-white sm:text-base"
+          >
+            {cardText}
+          </p>
+          <p style={{ color: rankColor }} className="mt-0.5 text-[11px] font-bold uppercase">
+            {categoryLabel}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'mixtape') {
+    return (
+      <div
+        style={{
+          backgroundColor: '#fdf8ec',
+          color: '#1a1816',
+          border: '2px solid #2b2723',
+          borderRadius: '8px',
+          boxShadow: '3px 3px 0 #2b2723',
+        }}
+        className="card-face card-front flex flex-col justify-between overflow-hidden"
+      >
+        <div
+          style={{ backgroundColor: rankColor, color: rankTextColor }}
+          className="flex items-center justify-between border-b-2 border-[#2b2723] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider"
+        >
+          <span>{rankBadge !== undefined ? `#${rankBadge}` : ''}</span>
+          <span className="truncate">{categoryLabel}</span>
+        </div>
+        <div className="flex flex-1 items-center px-3.5 py-2">
+          <p
+            style={{ fontFamily: 'var(--t-font-display)' }}
+            className="text-base font-bold leading-tight text-[#1a1816] sm:text-lg"
+          >
+            {cardText}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'seventies') {
+    return (
+      <div
+        style={{
+          backgroundColor: '#fffcf5',
+          color: '#2b1810',
+          border: '2px solid #2b1810',
+          borderRadius: '14px',
+          boxShadow: matched ? '4px 4px 0 #0f7470' : '3px 3px 0 #2b1810',
+        }}
+        className="card-face card-front flex items-center gap-3 px-4 py-2.5"
+      >
+        {rankBadge !== undefined && (
+          <span
+            style={{
+              backgroundColor: rankColor,
+              color: rankTextColor,
+              border: '2px solid #2b1810',
+            }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black"
+          >
+            #{rankBadge}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p
+            style={{ fontFamily: 'var(--t-font-display)' }}
+            className="text-base font-bold leading-tight text-[#2b1810] sm:text-lg"
+          >
+            {cardText}
+          </p>
+          <p className="mt-0.5 text-xs font-semibold text-[#7a5b48]">{categoryLabel}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'modern-clean') {
+    return (
+      <div
+        style={{
+          backgroundColor: '#ffffff',
+          color: '#0f172a',
+          border: '1px solid #e2e8f0',
+          borderLeft: `5px solid ${rankColor}`,
+          borderRadius: '10px',
+          boxShadow: '0 2px 8px rgba(15,23,42,0.06)',
+        }}
+        className="card-face card-front flex items-center gap-3 px-4 py-2.5"
+      >
+        {rankBadge !== undefined && (
+          <span
+            style={{ color: rankColor }}
+            className="w-7 shrink-0 text-center text-xl font-black"
+          >
+            #{rankBadge}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-bold leading-tight text-slate-900 sm:text-lg">
+            {cardText}
+          </p>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">{categoryLabel}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // physical-cards (and fallback)
+  return (
+    <div
+      style={{
+        backgroundColor: '#fdfbf7',
+        color: '#1a1917',
+        border: matched ? '2px solid #2d6a4f' : '1.5px solid #e2dac9',
+        borderRadius: '14px',
+        boxShadow: '0 3px 10px rgba(0,0,0,0.07)',
+      }}
+      className="card-face card-front flex items-center gap-3 px-4 py-2.5"
+    >
+      {rankBadge !== undefined && (
+        <span
+          style={{ backgroundColor: rankColor, color: rankTextColor }}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-black"
+        >
+          #{rankBadge}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p
+          style={{ fontFamily: 'var(--t-font-display)' }}
+          className="text-base font-bold leading-tight text-[#1a1917] sm:text-lg"
+        >
+          {cardText}
+        </p>
+        <p className="mt-0.5 font-mono text-[11px] font-medium text-stone-500">{categoryLabel}</p>
       </div>
     </div>
   );

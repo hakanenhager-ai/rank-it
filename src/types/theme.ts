@@ -4,7 +4,14 @@ export type ThemeVisibility = 'public' | 'hidden';
 
 export type RankingLayoutVariant =
   | 'midnight'
+  | 'physical-cards'
+  | 'modern-clean'
+  | 'seventies'
+  | 'arcade'
   | 'pop-blocks'
+  | 'departure-board'
+  | 'bauhaus'
+  | 'mixtape'
   | 'paper-reams';
 
 export interface ThemeTokens {

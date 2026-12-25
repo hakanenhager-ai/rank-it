@@ -42,9 +42,22 @@ export function Header({
         borderBottomColor: 'var(--t-border)',
         color: hasBrandLogo ? '#00421B' : 'var(--t-text)',
       }}
-      className="sticky top-0 z-30 backdrop-blur-xl"
+      className="sticky top-0 z-30 relative overflow-hidden backdrop-blur-xl"
     >
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5">
+      {theme.layoutVariant === 'seventies' && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 120"
+          className="pointer-events-none absolute -top-2 right-12 h-24 w-48 opacity-20"
+        >
+          <path d="M 10 120 A 110 110 0 0 1 230 120" fill="none" stroke="#7a2415" strokeWidth="14" />
+          <path d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="#c93f17" strokeWidth="14" />
+          <path d="M 38 120 A 82 82 0 0 1 202 120" fill="none" stroke="#ee7d1b" strokeWidth="14" />
+          <path d="M 52 120 A 68 68 0 0 1 188 120" fill="none" stroke="#f7b02c" strokeWidth="14" />
+          <path d="M 66 120 A 54 54 0 0 1 174 120" fill="none" stroke="#0f7470" strokeWidth="14" />
+        </svg>
+      )}
+      <div className="relative mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5">
         {/* Brand */}
         <div className="flex min-w-0 items-center gap-2.5">
           {hasBrandLogo ? (
