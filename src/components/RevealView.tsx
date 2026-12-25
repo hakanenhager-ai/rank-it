@@ -46,7 +46,7 @@ export function RevealView({
   if (!round || !round.protagonistRanking) return null;
 
   const protagonist = room.players.find((p) => p.id === round.protagonistId);
-  const isHost = room.hostId === activePlayerId;
+  const canReveal = round.protagonistId === activePlayerId;
   const nextProtagonistName = getNextProtagonistName(room);
   const allRevealed = round.revealedSlots.length >= 5;
 
@@ -91,7 +91,7 @@ export function RevealView({
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t(language, 'allRevealed')}
               </span>
-            ) : isHost ? (
+            ) : canReveal ? (
               <>
                 <button
                   type="button"
@@ -122,7 +122,7 @@ export function RevealView({
           {t(language, 'revealSubtitle', { name: protagonist?.name ?? '' })}
         </h2>
         <p className="mt-1 text-xs text-white/55">
-          {isHost ? t(language, 'revealOrderNote') : t(language, 'waitingHostReveal')}
+          {canReveal ? t(language, 'revealOrderNote') : t(language, 'waitingHostReveal')}
         </p>
       </div>
 
@@ -153,8 +153,8 @@ export function RevealView({
                 isFaceUp={isRevealed}
                 rankBadge={idx + 1}
                 matched={activePlayerMatched}
-                onClick={isHost ? () => onFlipSlot(idx) : undefined}
-                lockedHint={!isHost ? t(language, 'waitingHostReveal') : undefined}
+                onClick={canReveal ? () => onFlipSlot(idx) : undefined}
+                lockedHint={!canReveal ? t(language, 'waitingHostReveal') : undefined}
                 variant="flip-wide"
                 layoutVariant={theme.layoutVariant}
                 rankColors={theme.tokens.rankColors}
@@ -169,26 +169,33 @@ export function RevealView({
                       matchingPlayers.map((mp) => (
                         <span
                           key={mp.id}
-                          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-bold text-emerald-200"
+                          style={{
+                            borderColor: 'var(--t-border)',
+                            backgroundColor: 'var(--t-accent-bg)',
+                            color: 'var(--t-accent-text)',
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-bold"
                         >
                           <span>{mp.avatarEmoji}</span>
                           <span>{mp.name}</span>
-                          <span className="text-emerald-300">
+                          <span className="opacity-90">
                             {t(language, 'pointsAwarded', { pts: 1 })}
                           </span>
                         </span>
                       ))
                     ) : (
-                      <span className="text-white/35">—</span>
+                      <span style={{ color: 'var(--t-text-muted)' }}>—</span>
                     )}
                   </div>
 
                   {activeGuess && (
                     <span
-                      className={cn(
-                        'font-bold',
-                        activePlayerMatched ? 'text-emerald-300' : 'text-white/45'
-                      )}
+                      style={{
+                        color: activePlayerMatched
+                          ? 'var(--t-text)'
+                          : 'var(--t-text-muted)',
+                      }}
+                      className="font-bold"
                     >
                       {activePlayerMatched
                         ? t(language, 'correctMatch')

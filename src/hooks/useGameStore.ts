@@ -108,11 +108,11 @@ export function useGameStore(): GameStoreState {
     });
   }, [loadDeck]);
 
-  // Subscribe to live room updates (Supabase Realtime + localStorage cross-tab)
+  // Subscribe to live room updates (Supabase Realtime + localStorage cross-tab + polling fallback)
   const roomCode = room?.code ?? null;
   useEffect(() => {
     if (!roomCode) return;
-    return roomRepository.subscribeToRoom(roomCode, (updatedRoom) => {
+    const unsubscribe = roomRepository.subscribeToRoom(roomCode, (updatedRoom) => {
       setRoom((prev) => {
         if (!prev || updatedRoom.updatedAt >= prev.updatedAt) {
           return updatedRoom;
@@ -120,6 +120,41 @@ export function useGameStore(): GameStoreState {
         return prev;
       });
     });
+
+    const syncLatest = async () => {
+      try {
+        const latest = await roomRepository.fetchRoom(roomCode);
+        if (latest) {
+          setRoom((prev) =>
+            !prev || latest.updatedAt > prev.updatedAt ? latest : prev
+          );
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void syncLatest();
+      }
+    }, 2500);
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void syncLatest();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    window.addEventListener('focus', onFocusOrVisible);
+
+    return () => {
+      unsubscribe();
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.removeEventListener('focus', onFocusOrVisible);
+    };
   }, [roomCode]);
 
   const setLanguage = useCallback((lang: Language) => {

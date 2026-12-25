@@ -40,11 +40,11 @@ const POP_BLOCK_NUM_CLASSES = [
   'text-xl sm:text-2xl w-9 sm:w-10',
 ];
 const POP_BLOCK_PADDING = [
-  'py-5 sm:py-6',
-  'py-4 sm:py-5',
-  'py-3.5 sm:py-4',
-  'py-3 sm:py-3.5',
-  'py-2.5 sm:py-3',
+  'py-2 sm:py-4',
+  'py-2 sm:py-3.5',
+  'py-1.5 sm:py-3',
+  'py-1.5 sm:py-2.5',
+  'py-1.5 sm:py-2',
 ];
 const PHYSICAL_ROTATIONS = ['-1.3deg', '1deg', '-0.6deg', '1.4deg', '-1deg'];
 const PHYSICAL_ACCENTS = ['#8a5a00', '#b8390e', '#5b3bb0', '#0f6b66', '#16803c'];
@@ -285,7 +285,7 @@ export function RankingBoard({
   // 1. POP BLOCKS
   if (layoutVariant === 'pop-blocks') {
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {renderTopScale()}
         <div
           className="mr-1.5 flex flex-col border-4 border-black bg-white"
@@ -400,7 +400,7 @@ export function RankingBoard({
     return (
       <div className="space-y-3">
         {renderTopScale()}
-        <div className="space-y-3.5">
+        <div className="space-y-1.5 sm:space-y-2.5">
           {cards.map((card, idx) => {
             const category = getCategoryById(card.category);
             const rank = idx + 1;
@@ -431,7 +431,7 @@ export function RankingBoard({
               >
                 <div
                   style={{ backgroundColor: bg, color: fg, borderRadius: '3px 3px 0 0' }}
-                  className="flex min-h-[72px] items-center gap-3 px-3 py-2.5 sm:px-4"
+                  className="flex min-h-[54px] items-center gap-2.5 px-2.5 py-1.5 sm:min-h-[68px] sm:gap-3 sm:px-4 sm:py-2.5"
                 >
                   <button
                     type="button"
@@ -520,7 +520,7 @@ export function RankingBoard({
   // 3. PHYSICAL CARDS (Overlapping rotated playing cards + poker chip rank numbers)
   if (layoutVariant === 'physical-cards') {
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {renderTopScale()}
         <div className="space-y-2 pl-5 pt-1">
           {cards.map((card, idx) => {
@@ -566,7 +566,7 @@ export function RankingBoard({
 
                 <div
                   style={{ borderColor: cardAccent }}
-                  className="flex items-center gap-2 rounded-[9px] border-2 py-2.5 pl-9 pr-2"
+                  className="flex items-center gap-2 rounded-[9px] border-2 py-1.5 pl-8 pr-2 sm:py-2.5 sm:pl-9"
                 >
                   <button
                     type="button"
@@ -660,7 +660,7 @@ export function RankingBoard({
                 }}
                 onClick={() => handleCardTap(idx)}
                 className={cn(
-                  'flex items-center gap-3 py-3.5 transition',
+                  'flex items-center gap-2.5 py-2 transition sm:gap-3 sm:py-3',
                   isDragging && 'opacity-50',
                   isHoverTarget && 'ranking-drop-target',
                   isSelected && 'bg-[#2446e8]/12',
@@ -742,7 +742,7 @@ export function RankingBoard({
   // 5. SEVENTIES (Rounded bands getting shorter per rank)
   if (layoutVariant === 'seventies') {
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {renderTopScale()}
         <div className="space-y-2">
           {cards.map((card, idx) => {
@@ -766,7 +766,7 @@ export function RankingBoard({
                 }}
                 className={cn(
                   SEVENTIES_WIDTHS[idx],
-                  'flex items-center gap-3 rounded-r-full py-3 pl-3 pr-5 shadow-md transition-transform',
+                  'flex items-center gap-2.5 rounded-r-full py-1.5 pl-2.5 pr-4 shadow-md transition-transform sm:gap-3 sm:py-2.5 sm:pl-3 sm:pr-5',
                   isDragging && 'opacity-70 scale-[0.98]',
                   isHoverTarget && 'ranking-drop-target',
                   isSelected && 'ring-4 ring-[#3b1a10] scale-[1.01]',
@@ -886,7 +886,7 @@ export function RankingBoard({
                   color: rowColor,
                 }}
                 className={cn(
-                  'flex cursor-pointer items-center gap-2.5 border-4 px-2 py-2.5 transition',
+                  'flex cursor-pointer items-center gap-2 border-4 px-2 py-1.5 transition sm:gap-2.5 sm:py-2.5',
                   isDragging && 'opacity-65 scale-[0.98]',
                   isHoverTarget && 'ranking-drop-target'
                 )}
@@ -976,7 +976,7 @@ export function RankingBoard({
   if (layoutVariant === 'departure-board') {
     const activeIdx = selectedIndex ?? 0;
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {renderTopScale()}
         <div className="space-y-2 rounded-md bg-[#1b1d20] p-2">
           {cards.map((card, idx) => {
@@ -1111,7 +1111,7 @@ export function RankingBoard({
   if (layoutVariant === 'bauhaus') {
     const activeIdx = selectedIndex ?? 0;
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {renderTopScale()}
         <div className="grid grid-cols-5 items-end border-b-[6px] border-[#141414] pt-2">
           {cards.map((card, idx) => {
@@ -1226,9 +1226,9 @@ export function RankingBoard({
   if (layoutVariant === 'mixtape') {
     const activeIdx = selectedIndex ?? 0;
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {renderTopScale()}
-        <div className="space-y-2.5">
+        <div className="space-y-1.5 sm:space-y-2.5">
           {cards.map((card, idx) => {
             const category = getCategoryById(card.category);
             const isSelected = selectedIndex === idx;
@@ -1372,7 +1372,7 @@ export function RankingBoard({
         </div>
       )}
 
-      <div className="space-y-2.5">
+      <div className="space-y-1.5 sm:space-y-2.5">
         {cards.map((card, idx) => {
           const category = getCategoryById(card.category);
           const rank = idx + 1;
@@ -1420,7 +1420,7 @@ export function RankingBoard({
                 </span>
               </div>
 
-              <div className="relative flex items-center gap-2 px-2.5 py-2.5 sm:gap-3 sm:px-3.5 sm:py-3">
+              <div className="relative flex items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3.5 sm:py-2.5">
                 <button
                   type="button"
                   disabled={disabled}

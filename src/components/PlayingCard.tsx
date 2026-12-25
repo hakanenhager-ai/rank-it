@@ -56,7 +56,7 @@ export function PlayingCard({
       }}
       className={cn(
         'card-perspective select-none',
-        variant === 'flip-tall' ? 'h-56 w-full' : 'h-32 w-full sm:h-28',
+        variant === 'flip-tall' ? 'h-56 w-full' : 'h-20 w-full sm:h-24',
         onClick && 'cursor-pointer',
         className
       )}

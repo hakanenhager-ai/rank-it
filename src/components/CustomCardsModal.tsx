@@ -46,7 +46,14 @@ export function CustomCardsModal({
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/15 bg-[#101324] p-5 shadow-2xl sm:p-6"
+        style={{
+          background: 'var(--t-surface)',
+          borderColor: 'var(--t-border)',
+          borderWidth: 'var(--t-border-width)',
+          borderRadius: 'var(--t-radius)',
+          color: 'var(--t-text)',
+        }}
+        className="glass-panel animate-pop-in relative max-h-[88dvh] w-full max-w-lg overflow-y-auto p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

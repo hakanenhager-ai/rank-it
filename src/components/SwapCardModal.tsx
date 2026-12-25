@@ -38,7 +38,14 @@ export function SwapCardModal({
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/15 bg-[#111528] p-5 shadow-2xl"
+        style={{
+          background: 'var(--t-surface)',
+          borderColor: 'var(--t-border)',
+          borderWidth: 'var(--t-border-width)',
+          borderRadius: 'var(--t-radius)',
+          color: 'var(--t-text)',
+        }}
+        className="glass-panel animate-pop-in relative max-h-[85dvh] w-full max-w-md overflow-y-auto p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

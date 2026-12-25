@@ -35,7 +35,14 @@ export function UnlockModal({
       onClick={onClose}
     >
       <div
-        className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#121528] p-6 shadow-2xl"
+        style={{
+          background: 'var(--t-surface)',
+          borderColor: 'var(--t-border)',
+          borderWidth: 'var(--t-border-width)',
+          borderRadius: 'var(--t-radius)',
+          color: 'var(--t-text)',
+        }}
+        className="glass-panel animate-pop-in relative w-full max-w-md overflow-hidden p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Ambient gradient glow */}
