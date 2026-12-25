@@ -53,7 +53,7 @@ export function RulesModal({ open, language, onClose }: RulesModalProps) {
           borderRadius: 'var(--t-radius)',
           color: 'var(--t-text)',
         }}
-        className="animate-pop-in relative max-h-[88dvh] w-full max-w-md overflow-y-auto p-5 shadow-2xl sm:p-6"
+        className="glass-panel animate-pop-in relative max-h-[88dvh] w-full max-w-md overflow-y-auto p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">

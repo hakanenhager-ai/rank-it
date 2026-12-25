@@ -175,7 +175,7 @@ export function AdminImportModal({
           borderRadius: 'var(--t-radius)',
           color: 'var(--t-text)',
         }}
-        className="animate-pop-in relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto p-5 shadow-2xl sm:p-6"
+        className="glass-panel animate-pop-in relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Theme Selector Section */}
@@ -323,7 +323,12 @@ export function AdminImportModal({
           }}
           rows={7}
           placeholder={t(language, 'adminPastePlaceholder')}
-          className="w-full rounded-2xl border border-white/12 bg-[#090b16] p-3 font-mono text-xs text-emerald-100 placeholder:text-white/30 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/25"
+          style={{
+            backgroundColor: 'var(--t-surface-elevated)',
+            color: 'var(--t-text)',
+            borderColor: 'var(--t-border)',
+          }}
+          className="w-full rounded-2xl border p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[var(--t-focus-ring)]"
         />
 
         <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-white/40">
