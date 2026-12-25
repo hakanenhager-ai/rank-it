@@ -42,6 +42,7 @@ export function useThemeManager(
   const [followHost, setFollowHostState] = useState<boolean>(true);
   const [unlockedHiddenThemes, setUnlockedHiddenThemes] = useState<ThemeDefinition[]>([]);
   const [roomHiddenTheme, setRoomHiddenTheme] = useState<ThemeDefinition | null>(null);
+  const [previewRoomThemeId, setPreviewRoomThemeId] = useState<string | null>(null);
 
   // Hydrate saved theme preference & verify any saved signed tokens on the server
   useEffect(() => {
@@ -87,27 +88,35 @@ export function useThemeManager(
     };
   }, []);
 
-  // If joined a room whose theme is not public and not unlocked locally, fetch it from server for this room
+  // If joined (or previewing via QR) a room, resolve its theme from server (public themeId or hidden theme)
   useEffect(() => {
-    if (!roomCode || !roomThemeId) {
+    if (!roomCode) {
       setRoomHiddenTheme(null);
+      setPreviewRoomThemeId(null);
       return;
     }
-    if (getPublicThemeById(roomThemeId)) {
+    if (roomThemeId && getPublicThemeById(roomThemeId)) {
       setRoomHiddenTheme(null);
+      setPreviewRoomThemeId(roomThemeId);
       return;
     }
-    if (unlockedHiddenThemes.some((t) => t.id === roomThemeId)) {
+    if (roomThemeId && unlockedHiddenThemes.some((t) => t.id === roomThemeId)) {
       setRoomHiddenTheme(null);
+      setPreviewRoomThemeId(roomThemeId);
       return;
     }
 
     let cancelled = false;
     fetch(`/api/themes/room-theme?code=${encodeURIComponent(roomCode)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { ok?: boolean; theme?: ThemeDefinition } | null) => {
-        if (!cancelled && data?.ok && data.theme) {
+      .then((data: { ok?: boolean; themeId?: string; theme?: ThemeDefinition } | null) => {
+        if (cancelled || !data?.ok) return;
+        if (data.theme) {
           setRoomHiddenTheme(data.theme);
+          setPreviewRoomThemeId(data.theme.id);
+        } else if (data.themeId) {
+          setRoomHiddenTheme(null);
+          setPreviewRoomThemeId(data.themeId);
         }
       })
       .catch(() => {
@@ -136,14 +145,15 @@ export function useThemeManager(
   );
 
   const activeTheme = useMemo(() => {
-    if (roomCode && !isHost && followHost && roomThemeId) {
-      return findTheme(roomThemeId) ?? getDefaultTheme();
+    const effectiveRoomThemeId = roomThemeId ?? previewRoomThemeId ?? undefined;
+    if (roomCode && !isHost && followHost && effectiveRoomThemeId) {
+      return findTheme(effectiveRoomThemeId) ?? getDefaultTheme();
     }
-    if (roomCode && isHost && roomThemeId) {
-      return findTheme(roomThemeId) ?? findTheme(deviceThemeId) ?? getDefaultTheme();
+    if (roomCode && isHost && effectiveRoomThemeId) {
+      return findTheme(effectiveRoomThemeId) ?? findTheme(deviceThemeId) ?? getDefaultTheme();
     }
     return findTheme(deviceThemeId) ?? getDefaultTheme();
-  }, [roomCode, isHost, followHost, roomThemeId, deviceThemeId, findTheme]);
+  }, [roomCode, isHost, followHost, roomThemeId, previewRoomThemeId, deviceThemeId, findTheme]);
 
   // Apply CSS variables & load Google Font only when needed
   useEffect(() => {

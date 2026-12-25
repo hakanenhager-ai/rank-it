@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { ArrowRight, Crown, Play, Users } from 'lucide-react';
 import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
@@ -40,7 +40,17 @@ export function HomeView({
   const [roomCode, setRoomCode] = useState(initialJoinCode);
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(FREE_CATEGORY_IDS);
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const hostNameRef = useRef<HTMLInputElement>(null);
+  const joinNameRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialJoinCode) {
+      setMode('join');
+      setRoomCode(initialJoinCode);
+    }
+  }, [initialJoinCode]);
 
   // Apply theme-specific category defaults (e.g. CellMark disables 18+/Provocative/Romance & enables Office Life)
   useEffect(() => {
@@ -63,12 +73,20 @@ export function HomeView({
 
   const deckCounts = useMemo(() => getDeckBreakdown(deck), [deck]);
 
+  const focusNameField = (ref: React.RefObject<HTMLInputElement | null>) => {
+    setNameError(true);
+    setError(null);
+    ref.current?.focus();
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   const handleHostSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
     setError(null);
+    setNameError(false);
     if (!name.trim()) {
-      setError(t(language, 'enterNameError'));
+      focusNameField(hostNameRef);
       return;
     }
     const validSelected = selectedCategories.filter(
@@ -98,8 +116,9 @@ export function HomeView({
     e.preventDefault();
     if (isSubmitting) return;
     setError(null);
+    setNameError(false);
     if (!name.trim()) {
-      setError(t(language, 'enterNameError'));
+      focusNameField(joinNameRef);
       return;
     }
     const cleanCode = roomCode.replace(/\D/g, '').slice(0, 4);
@@ -136,6 +155,7 @@ export function HomeView({
             onClick={() => {
               setMode('host');
               setError(null);
+              setNameError(false);
             }}
             style={
               mode === 'host'
@@ -156,6 +176,7 @@ export function HomeView({
             onClick={() => {
               setMode('join');
               setError(null);
+              setNameError(false);
             }}
             style={
               mode === 'join'
@@ -180,20 +201,31 @@ export function HomeView({
                 {t(language, 'yourName')}
               </label>
               <input
+                ref={hostNameRef}
                 type="text"
                 maxLength={24}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (nameError) setNameError(false);
+                }}
                 placeholder={t(language, 'yourNamePlaceholder')}
+                aria-invalid={nameError}
                 style={{
-                  borderColor: 'var(--t-border)',
-                  borderWidth: 'var(--t-border-width)',
+                  borderColor: nameError ? '#ef4444' : 'var(--t-border)',
+                  borderWidth: nameError ? '2px' : 'var(--t-border-width)',
                   borderRadius: 'var(--t-radius-card)',
                   backgroundColor: 'var(--t-surface-elevated)',
                   color: 'var(--t-text)',
+                  boxShadow: nameError ? '0 0 0 3px rgba(239, 68, 68, 0.25)' : undefined,
                 }}
                 className="w-full px-4 py-3 text-base font-semibold focus:outline-none"
               />
+              {nameError && (
+                <p className="mt-1.5 text-xs font-bold text-red-500">
+                  {t(language, 'enterNameError')}
+                </p>
+              )}
             </div>
 
             <CategoryPicker
@@ -250,20 +282,31 @@ export function HomeView({
                 {t(language, 'yourName')}
               </label>
               <input
+                ref={joinNameRef}
                 type="text"
                 maxLength={24}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (nameError) setNameError(false);
+                }}
                 placeholder={t(language, 'yourNamePlaceholder')}
+                aria-invalid={nameError}
                 style={{
-                  borderColor: 'var(--t-border)',
-                  borderWidth: 'var(--t-border-width)',
+                  borderColor: nameError ? '#ef4444' : 'var(--t-border)',
+                  borderWidth: nameError ? '2px' : 'var(--t-border-width)',
                   borderRadius: 'var(--t-radius-card)',
                   backgroundColor: 'var(--t-surface-elevated)',
                   color: 'var(--t-text)',
+                  boxShadow: nameError ? '0 0 0 3px rgba(239, 68, 68, 0.25)' : undefined,
                 }}
                 className="w-full px-4 py-3 text-base font-semibold focus:outline-none"
               />
+              {nameError && (
+                <p className="mt-1.5 text-xs font-bold text-red-500">
+                  {t(language, 'enterNameError')}
+                </p>
+              )}
             </div>
 
             <div>

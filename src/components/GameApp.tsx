@@ -78,7 +78,9 @@ export function GameApp() {
   const { room, activePlayerId, preferences } = store;
   const language = preferences.language;
   const isHost = Boolean(room && activePlayerId && room.hostId === activePlayerId);
-  const themeMgr = useThemeManager(room?.code ?? null, room?.themeId, isHost);
+  const effectiveThemeRoomCode =
+    room?.code ?? (initialJoinCode.length === 4 ? initialJoinCode : null);
+  const themeMgr = useThemeManager(effectiveThemeRoomCode, room?.themeId, isHost);
 
   if (!store.ready) {
     return (

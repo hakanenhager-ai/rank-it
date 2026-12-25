@@ -28,7 +28,10 @@ export async function GET(req: NextRequest) {
 
   const theme = getHiddenThemeById(themeId);
   if (!theme) {
-    return NextResponse.json({ ok: false }, { status: 404 });
+    return NextResponse.json({
+      ok: true,
+      themeId,
+    });
   }
 
   const hydratedTheme = {
@@ -40,6 +43,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     ok: true,
+    themeId: theme.id,
     theme: hydratedTheme,
   });
 }
