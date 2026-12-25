@@ -44,10 +44,16 @@ export function CategoryPicker({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="font-[family-name:var(--font-display)] text-sm font-bold uppercase tracking-wider text-white/80">
+          <h3 className="theme-font-display text-sm font-bold uppercase tracking-wider opacity-85">
             {t(language, 'chooseCategories')}
           </h3>
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white/75">
+          <span
+            style={{
+              backgroundColor: 'var(--t-surface-muted)',
+              color: 'var(--t-text)',
+            }}
+            className="rounded-full px-2 py-0.5 text-[11px] font-semibold opacity-85"
+          >
             {t(language, 'selectedCount', { count: selected.length })}
           </span>
         </div>
@@ -65,21 +71,31 @@ export function CategoryPicker({
                 )
               )
             }
-            className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1 text-[11px] font-semibold text-white/80 transition hover:bg-white/12"
+            style={{
+              borderColor: 'var(--t-border)',
+              backgroundColor: 'var(--t-surface-muted)',
+              color: 'var(--t-text)',
+            }}
+            className="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition hover:opacity-80"
           >
             {t(language, 'selectAllFree')}
           </button>
           <button
             type="button"
             onClick={() => onChangeSelected([])}
-            className="rounded-full border border-white/12 bg-white/6 px-2.5 py-1 text-[11px] font-semibold text-white/60 transition hover:bg-white/12 hover:text-white"
+            style={{
+              borderColor: 'var(--t-border)',
+              backgroundColor: 'var(--t-surface-muted)',
+              color: 'var(--t-text-muted)',
+            }}
+            className="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition hover:opacity-80"
           >
             {t(language, 'clearSelection')}
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
         {CATEGORIES.map((cat) => {
           const isUnlocked =
             (!cat.isPremium && !cat.adultOnly) || unlockedCategories.includes(cat.id);
@@ -104,11 +120,11 @@ export function CategoryPicker({
                   : 'var(--t-surface-muted)',
                 color: 'var(--t-text)',
               }}
-              className="group relative flex items-start gap-2 overflow-hidden p-2.5 text-left transition-all duration-200 active:scale-[0.98] sm:gap-3 sm:p-3.5"
+              className="group relative flex items-center gap-3 overflow-hidden p-3 text-left transition-all duration-200 active:scale-[0.98] sm:items-start sm:p-3.5"
             >
               {/* Icon circle */}
               <div
-                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10"
+                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10"
                 style={{
                   borderColor: 'var(--t-border)',
                   backgroundColor: monochromeTheme
@@ -123,22 +139,24 @@ export function CategoryPicker({
               {/* Text */}
               <div className="relative min-w-0 flex-1">
                 <div className="flex items-center gap-1">
-                  <span className="theme-font-display truncate text-xs font-bold sm:text-sm">
+                  <span className="theme-font-display text-sm font-bold leading-snug">
                     {getLocalizedText(cat.label, language)}
                   </span>
                 </div>
                 <p className="mt-0.5 hidden line-clamp-1 text-xs opacity-65 sm:block">
                   {getLocalizedText(cat.description, language)}
                 </p>
-                <div className="mt-1.5 flex items-center gap-2 text-[10px] font-semibold">
-                  <span className="opacity-60">{t(language, 'cardsCount', { count: cardCount })}</span>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                  <span className="whitespace-nowrap opacity-65">
+                    {t(language, 'cardsCount', { count: cardCount })}
+                  </span>
                   {!isUnlocked ? (
                     <span
                       style={{
                         backgroundColor: 'var(--t-surface-elevated)',
                         color: 'var(--t-text)',
                       }}
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5"
                     >
                       <Lock className="h-2.5 w-2.5" />
                       {t(language, 'lockedBadge')}
@@ -149,7 +167,7 @@ export function CategoryPicker({
                         backgroundColor: 'var(--t-accent-bg)',
                         color: 'var(--t-accent-text)',
                       }}
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5"
                     >
                       <Unlock className="h-2.5 w-2.5" />
                       {t(language, 'unlockedBadge')}
@@ -157,7 +175,7 @@ export function CategoryPicker({
                   ) : (
                     <span
                       style={{ backgroundColor: 'var(--t-surface-elevated)' }}
-                      className="rounded-full px-2 py-0.5 opacity-75"
+                      className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 opacity-75"
                     >
                       {t(language, 'freeBadge')}
                     </span>
