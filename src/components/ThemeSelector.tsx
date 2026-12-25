@@ -41,8 +41,7 @@ export function ThemeSelector({
     message: string;
   } | null>(null);
 
-  const handleCodeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitCode = async () => {
     if (!codeInput.trim() || submitting) return;
     setSubmitting(true);
     setFeedback(null);
@@ -145,8 +144,8 @@ export function ThemeSelector({
         })}
       </div>
 
-      {/* Neutral code field */}
-      <form onSubmit={handleCodeSubmit} className="space-y-1.5 pt-1">
+      {/* Neutral code field (div instead of form so it never nests inside HomeView's form) */}
+      <div className="space-y-1.5 pt-1">
         <label className="block text-xs font-semibold opacity-75">
           {t(language, 'themeCodePrompt')}
         </label>
@@ -157,6 +156,12 @@ export function ThemeSelector({
             onChange={(e) => {
               setCodeInput(e.target.value);
               if (feedback) setFeedback(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void submitCode();
+              }
             }}
             placeholder={t(language, 'themeCodePlaceholder')}
             style={{
@@ -169,7 +174,8 @@ export function ThemeSelector({
             className="min-w-0 flex-1 px-3 py-2 text-xs font-semibold focus:outline-none"
           />
           <button
-            type="submit"
+            type="button"
+            onClick={() => void submitCode()}
             disabled={!codeInput.trim() || submitting}
             style={{
               background: 'var(--t-primary-bg)',
@@ -194,7 +200,7 @@ export function ThemeSelector({
             {feedback.message}
           </p>
         )}
-      </form>
+      </div>
 
       {hasUnlockedHiddenThemes && (
         <button
