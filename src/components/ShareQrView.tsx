@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Clock,
@@ -32,6 +33,7 @@ export function ShareQrView({
   onSwitchToPlayer,
 }: ShareQrViewProps) {
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
+  const [confirmRevealOpen, setConfirmRevealOpen] = useState(false);
   const round = room.round;
   if (!round) return null;
 
@@ -219,7 +221,13 @@ export function ShareQrView({
           {/* Reveal Button */}
           <button
             type="button"
-            onClick={onRevealNow}
+            onClick={() => {
+              if (allDone) {
+                onRevealNow();
+              } else {
+                setConfirmRevealOpen(true);
+              }
+            }}
             className={cn(
               'flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-[family-name:var(--font-display)] text-base font-black shadow-xl transition active:scale-[0.98]',
               allDone
@@ -232,6 +240,55 @@ export function ShareQrView({
           </button>
         </div>
       </div>
+
+      {/* Confirmation Modal if not all players have guessed yet */}
+      {confirmRevealOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-md sm:items-center sm:p-4"
+          onClick={() => setConfirmRevealOpen(false)}
+        >
+          <div
+            className="animate-pop-in relative w-full max-w-md rounded-3xl border border-amber-400/30 bg-[#121528] p-6 text-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
+              <AlertTriangle className="h-7 w-7" />
+            </div>
+
+            <h3 className="font-[family-name:var(--font-display)] text-xl font-black text-white">
+              {t(language, 'confirmRevealTitle')}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/70">
+              {guessers.length === 0
+                ? t(language, 'confirmRevealNoPlayers')
+                : t(language, 'confirmRevealBody', {
+                    done: doneCount,
+                    total: guessers.length,
+                  })}
+            </p>
+
+            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setConfirmRevealOpen(false)}
+                className="flex-1 rounded-2xl border border-white/15 bg-white/8 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
+              >
+                {t(language, 'confirmRevealCancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmRevealOpen(false);
+                  onRevealNow();
+                }}
+                className="flex-1 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 px-4 py-3 text-sm font-black text-white shadow-lg transition hover:brightness-110"
+              >
+                {t(language, 'confirmRevealProceed')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
