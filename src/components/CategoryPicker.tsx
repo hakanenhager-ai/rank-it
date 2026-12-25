@@ -118,7 +118,7 @@ export function CategoryPicker({
                 backgroundColor: isSelected
                   ? 'var(--t-accent-bg)'
                   : 'var(--t-surface-muted)',
-                color: 'var(--t-text)',
+                color: isSelected ? 'var(--t-accent-text)' : 'var(--t-text)',
               }}
               className="group relative flex items-center gap-3 overflow-hidden p-3 text-left transition-all duration-200 active:scale-[0.98] sm:items-start sm:p-3.5"
             >
