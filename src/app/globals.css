@@ -264,7 +264,7 @@ html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([da
     .text-white\/85,
     .text-white\/80,
     .text-white\/75
-  ):not(.bg-gradient-to-r):not([class*="bg-emerald-500"]):not([class*="bg-rose-500"]):not([class*="bg-violet-500"]):not([class*="bg-indigo-500"]):not([class*="bg-amber-500"]):not([class*="bg-black"]):not(.bg-gradient-to-r *):not([class*="bg-emerald-500"] *):not([class*="bg-rose-500"] *):not([class*="bg-violet-500"] *):not([class*="bg-indigo-500"] *):not([class*="bg-amber-500"] *):not([class*="bg-black"] *) {
+  ):not(.bg-gradient-to-r):not([class*="bg-emerald-500"]):not([class*="bg-rose-500"]):not([class*="bg-violet-500"]):not([class*="bg-indigo-500"]):not([class*="bg-amber-500"]):not(.bg-black):not(.bg-gradient-to-r *):not([class*="bg-emerald-500"] *):not([class*="bg-rose-500"] *):not([class*="bg-violet-500"] *):not([class*="bg-indigo-500"] *):not([class*="bg-amber-500"] *):not(.bg-black *) {
   color: var(--t-text);
 }
 
@@ -280,7 +280,7 @@ html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([da
     .text-white\/40,
     .text-white\/35,
     .text-white\/30
-  ):not(.bg-gradient-to-r *):not([class*="bg-black"] *) {
+  ):not(.bg-gradient-to-r *):not(.bg-black *) {
   color: var(--t-text-muted);
 }
 
