@@ -9,7 +9,6 @@ import { getDeckBreakdown } from '@/lib/deck';
 import { Card, CategoryId, Language } from '@/types/game';
 import { ThemeDefinition } from '@/types/theme';
 import { CategoryPicker } from './CategoryPicker';
-import { ThemeSelector } from './ThemeSelector';
 
 interface HomeViewProps {
   language: Language;
@@ -18,13 +17,6 @@ interface HomeViewProps {
   unlockedCategories: CategoryId[];
   deck: Card[];
   activeTheme: ThemeDefinition;
-  availableThemes: ThemeDefinition[];
-  hasUnlockedHiddenThemes: boolean;
-  onSelectTheme: (themeId: string) => void;
-  onUnlockThemeCode: (
-    code: string
-  ) => Promise<{ ok: true; theme: ThemeDefinition } | { ok: false; error: string }>;
-  onRemoveUnlockedThemes: () => void;
   onHostRoom: (name: string, categories: CategoryId[], themeId?: string) => Promise<unknown>;
   onJoinRoom: (code: string, name: string) => Promise<boolean>;
   onRequestUnlock: (catId: CategoryId) => void;
@@ -38,11 +30,6 @@ export function HomeView({
   unlockedCategories,
   deck,
   activeTheme,
-  availableThemes,
-  hasUnlockedHiddenThemes,
-  onSelectTheme,
-  onUnlockThemeCode,
-  onRemoveUnlockedThemes,
   onHostRoom,
   onJoinRoom,
   onRequestUnlock,
@@ -218,19 +205,6 @@ export function HomeView({
               onOpenCustomManager={onOpenCustomManager}
               deckCounts={deckCounts}
               monochromeTheme={Boolean(activeTheme.tokens.monochromeCategoryTint)}
-            />
-
-            <ThemeSelector
-              language={language}
-              availableThemes={availableThemes}
-              activeThemeId={activeTheme.id}
-              followHost={true}
-              isGuestInRoom={false}
-              hasUnlockedHiddenThemes={hasUnlockedHiddenThemes}
-              onSelectTheme={onSelectTheme}
-              onToggleFollowHost={() => {}}
-              onUnlockCode={onUnlockThemeCode}
-              onRemoveUnlocked={onRemoveUnlockedThemes}
             />
 
             <p className="text-center text-xs opacity-60">

@@ -150,11 +150,6 @@ export function GameApp() {
             unlockedCategories={preferences.unlockedCategories}
             deck={store.deck}
             activeTheme={themeMgr.activeTheme}
-            availableThemes={themeMgr.availableThemes}
-            hasUnlockedHiddenThemes={themeMgr.hasUnlockedHiddenThemes}
-            onSelectTheme={handleSelectTheme}
-            onUnlockThemeCode={handleUnlockThemeCode}
-            onRemoveUnlockedThemes={themeMgr.removeUnlockedThemes}
             onHostRoom={store.hostRoom}
             onJoinRoom={handleJoinRoom}
             onRequestUnlock={(catId) => setUnlockModalCat(catId)}
