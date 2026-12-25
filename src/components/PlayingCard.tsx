@@ -103,10 +103,10 @@ export function PlayingCard({
         {/* CARD FRONT (Category-Colored Paper Cardstock) */}
         <div
           style={{
-            background: `linear-gradient(165deg, color-mix(in srgb, ${category.accent} 20%, #ffffff) 0%, color-mix(in srgb, ${category.accent} 32%, #f8f5ec) 100%)`,
+            background: `linear-gradient(165deg, color-mix(in srgb, ${category.accent} 26%, #ffffff) 0%, color-mix(in srgb, ${category.accent} 38%, #f8f5ec) 100%)`,
             borderColor: matched
               ? '#10b981'
-              : `color-mix(in srgb, ${category.accent} 65%, #e2e8f0)`,
+              : `color-mix(in srgb, ${category.accent} 75%, #cbd5e1)`,
           }}
           className={cn(
             'card-face card-front paper-card relative flex flex-col justify-between overflow-hidden rounded-2xl border-2',
@@ -117,8 +117,8 @@ export function PlayingCard({
           <div
             className="relative flex w-full items-center justify-center gap-1.5 border-b px-3 py-1 text-[11px] font-extrabold tracking-wide text-slate-900"
             style={{
-              backgroundColor: `color-mix(in srgb, ${category.accent} 34%, #ffffff)`,
-              borderColor: `color-mix(in srgb, ${category.accent} 45%, transparent)`,
+              backgroundColor: `color-mix(in srgb, ${category.accent} 44%, #ffffff)`,
+              borderColor: `color-mix(in srgb, ${category.accent} 55%, transparent)`,
             }}
           >
             <CategoryIcon name={category.iconName} className="h-3 w-3 shrink-0" />
