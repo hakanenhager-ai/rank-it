@@ -77,7 +77,7 @@ export function CategoryPicker({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
         {CATEGORIES.map((cat) => {
           const isUnlocked = !cat.isPremium || unlockedCategories.includes(cat.id);
           const isSelected = selected.includes(cat.id) && isUnlocked;
@@ -89,7 +89,7 @@ export function CategoryPicker({
               type="button"
               onClick={() => toggleCategory(cat.id, !isUnlocked)}
               className={cn(
-                'group relative flex items-start gap-3 overflow-hidden rounded-2xl border p-3.5 text-left transition-all duration-200 active:scale-[0.98]',
+                'group relative flex items-start gap-2 overflow-hidden rounded-2xl border p-2.5 text-left transition-all duration-200 active:scale-[0.98] sm:gap-3 sm:p-3.5',
                 isSelected
                   ? 'border-white/40 bg-[#1a1f3a] shadow-lg'
                   : isUnlocked
@@ -115,28 +115,23 @@ export function CategoryPicker({
 
               {/* Icon circle */}
               <div
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10"
+                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 sm:h-10 sm:w-10"
                 style={{
                   backgroundColor: cat.accentSoft,
                   color: cat.accent,
                 }}
               >
-                <CategoryIcon name={cat.iconName} className="h-5 w-5" />
+                <CategoryIcon name={cat.iconName} className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
 
               {/* Text */}
               <div className="relative min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate font-[family-name:var(--font-display)] text-sm font-bold text-white">
+                <div className="flex items-center gap-1">
+                  <span className="truncate font-[family-name:var(--font-display)] text-xs font-bold text-white sm:text-sm">
                     {getLocalizedText(cat.label, language)}
                   </span>
-                  {cat.isAdult && (
-                    <span className="shrink-0 rounded bg-rose-500/30 px-1.5 py-0.5 text-[9px] font-black text-rose-200">
-                      {t(language, 'adultBadge')}
-                    </span>
-                  )}
                 </div>
-                <p className="mt-0.5 line-clamp-1 text-xs text-white/55">
+                <p className="mt-0.5 hidden line-clamp-1 text-xs text-white/55 sm:block">
                   {getLocalizedText(cat.description, language)}
                 </p>
                 <div className="mt-1.5 flex items-center gap-2 text-[10px] font-semibold">
