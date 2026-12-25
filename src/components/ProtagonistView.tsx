@@ -79,40 +79,31 @@ export function ProtagonistView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4 px-4 pb-28 pt-4">
-      {/* Header card */}
-      <div className="glass-panel rounded-3xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-amber-200">
-              <Crown className="h-3.5 w-3.5" />
-              {t(language, 'protagonistRole')}
-            </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/75">
-              {t(language, 'roundBadge', { num: round.roundNumber })}
-            </span>
-          </div>
-
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
-              round.swapsRemaining > 0
-                ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
-                : 'border-white/10 bg-white/5 text-white/40'
-            }`}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            {round.swapsRemaining > 0
-              ? t(language, 'swapsLeft', { count: round.swapsRemaining })
-              : t(language, 'noSwapsLeft')}
+    <div className="mx-auto w-full max-w-2xl space-y-3 px-4 pb-28 pt-3">
+      {/* Compact top status strip (no box) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-amber-200">
+            <Crown className="h-3 w-3" />
+            {t(language, 'protagonistRole')} · {protagonist?.name}
+          </span>
+          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/75">
+            {t(language, 'roundBadge', { num: round.roundNumber })}
           </span>
         </div>
 
-        <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-xl font-black text-white sm:text-2xl">
-          {t(language, 'protagonistBanner', { name: protagonist?.name ?? '' })}
-        </h2>
-        <p className="mt-1 text-xs text-white/65 sm:text-sm">
-          {t(language, 'protagonistInstructions')}
-        </p>
+        <span
+          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+            round.swapsRemaining > 0
+              ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+              : 'border-white/10 bg-white/5 text-white/40'
+          }`}
+        >
+          <RefreshCw className="h-3 w-3" />
+          {round.swapsRemaining > 0
+            ? t(language, 'swapsLeft', { count: round.swapsRemaining })
+            : t(language, 'noSwapsLeft')}
+        </span>
       </div>
 
       {/* Drag & drop ranking board */}

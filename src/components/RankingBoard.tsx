@@ -153,12 +153,12 @@ export function RankingBoard({
   return (
     <div className="space-y-3">
       {/* Top label FIRST */}
-      <div className="flex items-center justify-between px-1 text-[11px] font-extrabold uppercase tracking-[0.16em]">
-        <span className="flex items-center gap-1.5 text-emerald-300">
+      <div className="flex items-center justify-between px-1 text-[11px] font-extrabold uppercase tracking-[0.14em]">
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-emerald-300">
           <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-          #1 {t(language, 'rankFirst')} — {t(language, 'rankHintFirst')}
+          #1 {t(language, 'rankFirst')}
         </span>
-        {selectedIndex !== null ? (
+        {selectedIndex !== null && (
           <button
             type="button"
             onClick={() => setSelectedIndex(null)}
@@ -166,10 +166,6 @@ export function RankingBoard({
           >
             {t(language, 'cancelSwap')}
           </button>
-        ) : (
-          <span className="hidden text-white/40 sm:inline">
-            {t(language, 'tapToSwapHint')}
-          </span>
         )}
       </div>
 

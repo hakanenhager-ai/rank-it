@@ -89,24 +89,18 @@ export function GuesserView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4 px-4 pb-28 pt-4">
-      <div className="glass-panel rounded-3xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="mx-auto w-full max-w-2xl space-y-3 px-4 pb-28 pt-3">
+      {/* Compact top status strip (no box) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-violet-200">
             <Sparkles className="h-3 w-3" />
             {t(language, 'roundBadge', { num: round.roundNumber })}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
-            {protagonist?.avatarEmoji} {protagonist?.name}
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/85">
+            {protagonist?.avatarEmoji} {t(language, 'guesserTitle', { name: protagonist?.name ?? '' })}
           </span>
         </div>
-
-        <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-xl font-black text-white sm:text-2xl">
-          {t(language, 'guesserTitle', { name: protagonist?.name ?? '' })}
-        </h2>
-        <p className="mt-1 text-xs text-white/65 sm:text-sm">
-          {t(language, 'guesserSubtitle', { name: protagonist?.name ?? '' })}
-        </p>
       </div>
 
       <RankingBoard

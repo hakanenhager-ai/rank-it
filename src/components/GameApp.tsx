@@ -11,6 +11,7 @@ import { HomeView } from './HomeView';
 import { LobbyView } from './LobbyView';
 import { ProtagonistView } from './ProtagonistView';
 import { RevealView } from './RevealView';
+import { RulesModal } from './RulesModal';
 import { ShareQrView } from './ShareQrView';
 import { SimPlayerBar } from './SimPlayerBar';
 import { UnlockModal } from './UnlockModal';
@@ -18,6 +19,7 @@ import { UnlockModal } from './UnlockModal';
 export function GameApp() {
   const store = useGameStore();
   const [adminOpen, setAdminOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [unlockModalCat, setUnlockModalCat] = useState<CategoryId | null>(null);
   const [initialJoinCode, setInitialJoinCode] = useState('');
@@ -112,6 +114,7 @@ export function GameApp() {
         language={language}
         onLanguageChange={store.setLanguage}
         onOpenAdmin={() => setAdminOpen(true)}
+        onOpenRules={() => setRulesOpen(true)}
         roomCode={room?.code}
         isCloudEnabled={store.isCloudEnabled}
         onLeaveRoom={room ? store.leaveRoom : undefined}
@@ -226,6 +229,13 @@ export function GameApp() {
         deck={store.deck}
         onDeckChanged={store.refreshDeck}
         onClose={() => setCustomModalOpen(false)}
+      />
+
+      {/* Rules / How to Play Modal */}
+      <RulesModal
+        open={rulesOpen}
+        language={language}
+        onClose={() => setRulesOpen(false)}
       />
     </div>
   );

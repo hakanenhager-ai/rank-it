@@ -1,6 +1,6 @@
 'use client';
 
-import { Cloud, CloudOff, Crown, LogOut, Settings2 } from 'lucide-react';
+import { Cloud, CloudOff, Crown, HelpCircle, LogOut, Settings2 } from 'lucide-react';
 import { t } from '@/i18n';
 import { Language } from '@/types/game';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -9,6 +9,7 @@ interface HeaderProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onOpenAdmin: () => void;
+  onOpenRules: () => void;
   roomCode?: string;
   isCloudEnabled?: boolean;
   onLeaveRoom?: () => void;
@@ -18,6 +19,7 @@ export function Header({
   language,
   onLanguageChange,
   onOpenAdmin,
+  onOpenRules,
   roomCode,
   isCloudEnabled = false,
   onLeaveRoom,
@@ -66,6 +68,16 @@ export function Header({
             aria-label={t(language, 'importCards')}
           >
             <Settings2 className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenRules}
+            title={t(language, 'rulesTitle')}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-cyan-400/25 bg-cyan-500/10 text-cyan-200 transition hover:border-cyan-400/45 hover:bg-cyan-500/20 active:scale-95"
+            aria-label={t(language, 'rulesTitle')}
+          >
+            <HelpCircle className="h-4 w-4" />
           </button>
 
           {roomCode && onLeaveRoom && (
