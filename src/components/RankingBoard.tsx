@@ -202,122 +202,124 @@ export function RankingBoard({
               onDrop={(e) => handleDrop(e, idx)}
               onDragEnd={handleDragEnd}
               onClick={() => handleCardTap(idx)}
-              style={{ animationDelay: `${idx * 55}ms` }}
+              style={{
+                animationDelay: `${idx * 55}ms`,
+                background: `linear-gradient(165deg, color-mix(in srgb, ${category.accent} 20%, #ffffff) 0%, color-mix(in srgb, ${category.accent} 30%, #f8f5ec) 100%)`,
+                borderColor: isDragging
+                  ? '#8b5cf6'
+                  : isHoverTarget
+                    ? '#ec4899'
+                    : isSelected
+                      ? '#f59e0b'
+                      : `color-mix(in srgb, ${category.accent} 65%, #e2e8f0)`,
+              }}
               className={cn(
-                'paper-card animate-card-deal group relative flex items-center gap-2.5 overflow-hidden rounded-2xl border-2 p-3 sm:gap-3 sm:p-3.5',
-                isDragging && 'paper-card-dragging border-violet-500',
-                isHoverTarget &&
-                  'translate-y-0.5 border-pink-500 ring-4 ring-pink-400/40',
-                isSelected &&
-                  '-rotate-1 scale-[1.015] border-amber-500 ring-4 ring-amber-400/45',
-                !isDragging &&
-                  !isHoverTarget &&
-                  !isSelected &&
-                  'border-[#e5decb]',
+                'paper-card animate-card-deal group relative flex flex-col overflow-hidden rounded-2xl border-2',
+                isDragging && 'paper-card-dragging',
+                isHoverTarget && 'translate-y-0.5 ring-4 ring-pink-400/40',
+                isSelected && '-rotate-1 scale-[1.015] ring-4 ring-amber-400/45',
                 !disabled && 'cursor-grab active:cursor-grabbing'
               )}
             >
-              {/* Inner playing-card frame & left category accent bar */}
-              <div className="pointer-events-none absolute inset-1 rounded-xl border border-slate-900/6" />
+              {/* Top-edge centered category strip (single line) */}
               <div
-                className="pointer-events-none absolute inset-y-0 left-0 w-1.5"
-                style={{ backgroundColor: category.accent }}
-              />
-
-              {/* Drag Handle */}
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={(e) => e.stopPropagation()}
-                onPointerDown={(e) => handleHandlePointerDown(e, idx)}
-                onPointerMove={handleHandlePointerMove}
-                onPointerUp={handleHandlePointerUp}
-                onPointerCancel={handleHandlePointerUp}
-                className="touch-drag-card relative ml-1 flex h-10 w-7 shrink-0 cursor-grab items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-900/8 hover:text-slate-700 active:cursor-grabbing"
-                aria-label="Drag to reorder"
+                className="relative flex w-full items-center justify-center gap-1.5 border-b px-3 py-1 text-[11px] font-extrabold tracking-wide text-slate-900"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${category.accent} 34%, #ffffff)`,
+                  borderColor: `color-mix(in srgb, ${category.accent} 45%, transparent)`,
+                }}
               >
-                <GripVertical className="h-5 w-5" />
-              </button>
-
-              {/* Rank Badge (#1 - #5) */}
-              <div
-                className={cn(
-                  'relative flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl font-[family-name:var(--font-display)] font-black shadow-sm',
-                  rank === 1
-                    ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white'
-                    : rank === 5
-                      ? 'bg-gradient-to-br from-rose-500 to-orange-500 text-white'
-                      : rank === 2
-                        ? 'border border-teal-500/40 bg-teal-500/15 text-teal-800'
-                        : rank === 4
-                          ? 'border border-orange-500/40 bg-orange-500/15 text-orange-800'
-                          : 'border border-slate-300 bg-slate-200/75 text-slate-700'
-                )}
-              >
-                <span className="text-lg leading-none">{rank}</span>
+                <CategoryIcon name={category.iconName} className="h-3 w-3 shrink-0" />
+                <span className="truncate whitespace-nowrap">
+                  {getLocalizedText(category.label, language)}
+                </span>
               </div>
 
-              {/* Card content */}
-              <div className="relative min-w-0 flex-1">
-                <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide text-slate-800"
-                    style={{
-                      backgroundColor: `${category.accent}22`,
-                      borderColor: `${category.accent}66`,
-                    }}
-                  >
-                    <CategoryIcon name={category.iconName} className="h-2.5 w-2.5" />
-                    {getLocalizedText(category.label, language)}
-                  </span>
+              {/* Card main row */}
+              <div className="relative flex items-center gap-2 px-2.5 py-2.5 sm:gap-3 sm:px-3.5 sm:py-3">
+                {/* Drag Handle */}
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => handleHandlePointerDown(e, idx)}
+                  onPointerMove={handleHandlePointerMove}
+                  onPointerUp={handleHandlePointerUp}
+                  onPointerCancel={handleHandlePointerUp}
+                  className="touch-drag-card relative flex h-9 w-6 shrink-0 cursor-grab items-center justify-center rounded-lg text-slate-600/60 transition hover:bg-slate-900/10 hover:text-slate-900 active:cursor-grabbing"
+                  aria-label="Drag to reorder"
+                >
+                  <GripVertical className="h-4 w-4 sm:h-5 sm:w-5" />
+                </button>
+
+                {/* Rank Badge (#1 - #5) */}
+                <div
+                  className={cn(
+                    'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-[family-name:var(--font-display)] font-black shadow-sm sm:h-10 sm:w-10',
+                    rank === 1
+                      ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white'
+                      : rank === 5
+                        ? 'bg-gradient-to-br from-rose-500 to-orange-500 text-white'
+                        : rank === 2
+                          ? 'border border-teal-600/35 bg-white/75 text-teal-900'
+                          : rank === 4
+                            ? 'border border-orange-600/35 bg-white/75 text-orange-900'
+                            : 'border border-slate-400/40 bg-white/75 text-slate-800'
+                  )}
+                >
+                  <span className="text-base leading-none sm:text-lg">{rank}</span>
                 </div>
-                <p className="font-[family-name:var(--font-display)] text-sm font-extrabold leading-snug text-slate-900 sm:text-base">
-                  {getLocalizedText(card.text, language)}
-                </p>
-              </div>
 
-              {/* Right controls: Swap card + Move Up / Down */}
-              <div
-                className="relative flex shrink-0 items-center gap-1"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {onRequestSwapCard && (
-                  <button
-                    type="button"
-                    disabled={disabled || swapsRemaining <= 0}
-                    onClick={() => onRequestSwapCard(idx)}
-                    title={t(language, 'swapCard')}
-                    className={cn(
-                      'flex h-9 items-center gap-1 rounded-xl border px-2 text-xs font-bold transition active:scale-95',
-                      swapsRemaining > 0 && !disabled
-                        ? 'border-amber-500/45 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25'
-                        : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-300'
-                    )}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{t(language, 'swapCard')}</span>
-                  </button>
-                )}
+                {/* Card text */}
+                <div className="relative min-w-0 flex-1">
+                  <p className="font-[family-name:var(--font-display)] text-sm font-extrabold leading-tight text-slate-900 sm:text-base">
+                    {getLocalizedText(card.text, language)}
+                  </p>
+                </div>
 
-                <div className="flex flex-col gap-0.5">
-                  <button
-                    type="button"
-                    disabled={disabled || idx === 0}
-                    onClick={() => reorder(idx, idx - 1)}
-                    className="flex h-6 w-7 items-center justify-center rounded-md border border-slate-300/80 bg-white/85 text-slate-700 transition hover:bg-slate-200 hover:text-slate-950 disabled:opacity-25"
-                    aria-label="Move up"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={disabled || idx === cards.length - 1}
-                    onClick={() => reorder(idx, idx + 1)}
-                    className="flex h-6 w-7 items-center justify-center rounded-md border border-slate-300/80 bg-white/85 text-slate-700 transition hover:bg-slate-200 hover:text-slate-950 disabled:opacity-25"
-                    aria-label="Move down"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
+                {/* Right controls: Swap card + Move Up / Down */}
+                <div
+                  className="relative flex shrink-0 items-center gap-1"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {onRequestSwapCard && (
+                    <button
+                      type="button"
+                      disabled={disabled || swapsRemaining <= 0}
+                      onClick={() => onRequestSwapCard(idx)}
+                      title={t(language, 'swapCard')}
+                      className={cn(
+                        'flex h-8 items-center gap-1 rounded-xl border px-2 text-xs font-bold transition active:scale-95 sm:h-9',
+                        swapsRemaining > 0 && !disabled
+                          ? 'border-slate-900/15 bg-white/75 text-slate-800 hover:bg-white'
+                          : 'cursor-not-allowed border-slate-900/10 bg-white/35 text-slate-400'
+                      )}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">{t(language, 'swapCard')}</span>
+                    </button>
+                  )}
+
+                  <div className="flex flex-col gap-0.5">
+                    <button
+                      type="button"
+                      disabled={disabled || idx === 0}
+                      onClick={() => reorder(idx, idx - 1)}
+                      className="flex h-6 w-7 items-center justify-center rounded-md border border-slate-900/15 bg-white/75 text-slate-800 transition hover:bg-white disabled:opacity-25"
+                      aria-label="Move up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={disabled || idx === cards.length - 1}
+                      onClick={() => reorder(idx, idx + 1)}
+                      className="flex h-6 w-7 items-center justify-center rounded-md border border-slate-900/15 bg-white/75 text-slate-800 transition hover:bg-white disabled:opacity-25"
+                      aria-label="Move down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

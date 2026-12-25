@@ -100,59 +100,51 @@ export function PlayingCard({
           </div>
         </div>
 
-        {/* CARD FRONT (Physical Paper Cardstock) */}
+        {/* CARD FRONT (Category-Colored Paper Cardstock) */}
         <div
+          style={{
+            background: `linear-gradient(165deg, color-mix(in srgb, ${category.accent} 20%, #ffffff) 0%, color-mix(in srgb, ${category.accent} 32%, #f8f5ec) 100%)`,
+            borderColor: matched
+              ? '#10b981'
+              : `color-mix(in srgb, ${category.accent} 65%, #e2e8f0)`,
+          }}
           className={cn(
-            'card-face card-front paper-card relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 p-4',
-            matched
-              ? 'border-emerald-500 ring-2 ring-emerald-400/60'
-              : 'border-[#e4dcc8]'
+            'card-face card-front paper-card relative flex flex-col justify-between overflow-hidden rounded-2xl border-2',
+            matched && 'ring-2 ring-emerald-400/60'
           )}
         >
-          {/* Inner playing-card frame */}
-          <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-slate-900/8" />
-
-          {/* Subtle category tint ribbon */}
+          {/* Top-edge centered category strip (single line) */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
-            style={{ backgroundColor: category.accent }}
-          />
+            className="relative flex w-full items-center justify-center gap-1.5 border-b px-3 py-1 text-[11px] font-extrabold tracking-wide text-slate-900"
+            style={{
+              backgroundColor: `color-mix(in srgb, ${category.accent} 34%, #ffffff)`,
+              borderColor: `color-mix(in srgb, ${category.accent} 45%, transparent)`,
+            }}
+          >
+            <CategoryIcon name={category.iconName} className="h-3 w-3 shrink-0" />
+            <span className="truncate whitespace-nowrap">{categoryLabel}</span>
+          </div>
 
-          {/* Top bar: Category tag & Rank badge */}
-          <div className="relative flex items-center justify-between gap-2 pt-0.5">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-wide"
-              style={{
-                backgroundColor: `${category.accent}1f`,
-                borderColor: `${category.accent}66`,
-                color: '#1e293b',
-              }}
-            >
-              <CategoryIcon name={category.iconName} className="h-3 w-3" />
-              {categoryLabel}
-            </span>
-
+          {/* Card body with rank badge & centered text */}
+          <div className="relative flex flex-1 items-center gap-3 px-4 py-2">
             {rankBadge !== undefined && (
               <span
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-sm',
+                  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-[family-name:var(--font-display)] text-base font-black shadow-sm',
                   rankBadge === 1
                     ? 'bg-emerald-500 text-white'
                     : rankBadge === 5
                       ? 'bg-rose-500 text-white'
-                      : 'bg-slate-800 text-white'
+                      : 'bg-white/80 text-slate-900 border border-slate-900/15'
                 )}
               >
                 #{rankBadge}
               </span>
             )}
-          </div>
 
-          {/* Center text */}
-          <div className="relative my-auto py-1 text-center">
             <p
               className={cn(
-                'font-[family-name:var(--font-display)] font-extrabold leading-snug text-slate-900',
+                'flex-1 text-center font-[family-name:var(--font-display)] font-extrabold leading-tight text-slate-900',
                 variant === 'flip-tall' ? 'text-xs sm:text-sm md:text-base' : 'text-base sm:text-lg'
               )}
             >
