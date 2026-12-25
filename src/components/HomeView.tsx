@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { ArrowRight, Crown, Play, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Crown, Play, Users } from 'lucide-react';
 import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -97,43 +97,7 @@ export function HomeView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-6 sm:pt-10">
-      {/* Hero section */}
-      <div className="relative text-center">
-        <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-violet-200">
-          <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-          {t(language, 'heroBadge')}
-        </div>
-
-        <h1 className="font-[family-name:var(--font-display)] text-4xl font-black tracking-tight text-white sm:text-6xl">
-          <span className="bg-gradient-to-r from-amber-200 via-white to-pink-300 bg-clip-text text-transparent">
-            Rank
-          </span>{' '}
-          <span className="bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 bg-clip-text text-transparent">
-            it!
-          </span>
-        </h1>
-        <p className="mx-auto mt-3 max-w-lg text-sm text-white/65 sm:text-base">
-          {t(language, 'appTagline')}
-        </p>
-
-        {/* Decorative mini tactile paper-card stack preview */}
-        <div className="pointer-events-none mx-auto mt-5 flex max-w-xs items-center justify-center gap-2.5">
-          <div className="paper-card animate-float-slow -rotate-3 rounded-xl border border-[#e5decb] px-3 py-1.5 text-xs font-black text-emerald-700">
-            #1 {t(language, 'rankFirst')}
-          </div>
-          <div className="paper-card rounded-xl border border-[#e5decb] px-2.5 py-1.5 text-xs font-bold text-slate-600">
-            #2 · #3 · #4
-          </div>
-          <div
-            className="paper-card animate-float-slow rotate-3 rounded-xl border border-[#e5decb] px-3 py-1.5 text-xs font-black text-rose-600"
-            style={{ animationDelay: '1.2s' }}
-          >
-            #5 {t(language, 'rankWorst')}
-          </div>
-        </div>
-      </div>
-
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-16 pt-4">
       {/* Mode Switcher */}
       <div className="glass-panel rounded-3xl p-4 sm:p-6">
         <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-black/30 p-1.5">
