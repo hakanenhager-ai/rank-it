@@ -99,6 +99,21 @@ export function RulesModal({ open, language, onClose }: RulesModalProps) {
               </div>
             );
           })}
+
+          {/* Team play tip */}
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+              <Users className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-emerald-200">
+                {t(language, 'rulesTeamTipHeading')}
+              </h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-emerald-100/80">
+                {t(language, 'rulesTeamTipText')}
+              </p>
+            </div>
+          </div>
         </div>
 
         <button

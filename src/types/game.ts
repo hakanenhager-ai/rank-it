@@ -78,11 +78,14 @@ export interface RoundScoreDetail {
   perfectBonus: number;
   pointsEarned: number;
   matchedIndices: number[]; // indices 0..4 that matched protagonist ranking
+  isRanker?: boolean;
+  twoParticipantRule?: boolean;
 }
 
 export interface GameRound {
   roundNumber: number;
   protagonistId: string;
+  participantCountAtStart?: number;
   cardIds: string[]; // current 5 active card IDs
   usedCardIdsInRound: string[]; // prevents re-drawing swapped cards in same round
   swapsRemaining: number; // max 2 swaps per round

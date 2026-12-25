@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { t } from '@/i18n';
+import { DEFAULT_CARDS } from '@/lib/deck';
+import {
+  addPlayerToRoom,
+  canNameWinner,
+  createRoom,
+  enterRevealPhase,
+  getStandings,
+  lockProtagonistRanking,
+  startNewRound,
+  submitPlayerGuess,
+} from '@/lib/gameEngine';
+import { SUPPORTED_LANGUAGES } from '@/types/game';
+
+function setupRound(playerNames: string[]) {
+  const { room: base } = createRoom({
+    hostName: playerNames[0],
+    selectedCategories: ['food-drink'],
+    unlockedByHost: [],
+    existingCodes: [],
+  });
+  let room = base;
+  for (let i = 1; i < playerNames.length; i++) {
+    room = addPlayerToRoom(room, playerNames[i]).room;
+  }
+  room = startNewRound(room, DEFAULT_CARDS);
+  const answer = [...room.round!.cardIds];
+  room = lockProtagonistRanking(room, answer);
+  return { room, answer };
+}
+
+describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
+  it('gives ranker the same score as the single best guesser (including 5/5 bonus)', () => {
+    const { room: r0, answer } = setupRound(['Host', 'Alice', 'Bob']);
+    const [host, alice, bob] = r0.players;
+
+    // Alice gets 5/5 = 5 + 3 bonus = 8 pts
+    let room = submitPlayerGuess(r0, alice.id, answer);
+    // Bob gets 1/5 = 1 pt (swap first 4)
+    const bobGuess = [answer[0], answer[2], answer[3], answer[4], answer[1]];
+    room = submitPlayerGuess(room, bob.id, bobGuess);
+
+    room = enterRevealPhase(room);
+    expect(room.round!.scoreDetails[alice.id].pointsEarned).toBe(8);
+    expect(room.round!.scoreDetails[bob.id].pointsEarned).toBe(1);
+    expect(room.round!.scoreDetails[host.id].pointsEarned).toBe(8);
+    expect(room.round!.scoreDetails[host.id].isRanker).toBe(true);
+    expect(room.players.find((p) => p.id === host.id)!.score).toBe(8);
+  });
+
+  it('gives ranker the shared best score once when multiple guessers tie', () => {
+    const { room: r0, answer } = setupRound(['Host', 'Alice', 'Bob']);
+    const [host, alice, bob] = r0.players;
+
+    // Both Alice and Bob get 2/5 = 2 pts
+    const twoMatch = [answer[0], answer[1], answer[3], answer[4], answer[2]];
+    let room = submitPlayerGuess(r0, alice.id, twoMatch);
+    room = submitPlayerGuess(room, bob.id, twoMatch);
+
+    room = enterRevealPhase(room);
+    expect(room.round!.scoreDetails[host.id].pointsEarned).toBe(2);
+  });
+
+  it('gives ranker 0 when all guessers score 0 or nobody guesses', () => {
+    const { room: r0, answer } = setupRound(['Host', 'Alice', 'Bob']);
+    const [host, alice, bob] = r0.players;
+
+    // Rotate all 5 so 0 matches
+    const zeroMatch = [answer[1], answer[2], answer[3], answer[4], answer[0]];
+    let room = submitPlayerGuess(r0, alice.id, zeroMatch);
+    room = submitPlayerGuess(room, bob.id, zeroMatch);
+    room = enterRevealPhase(room);
+    expect(room.round!.scoreDetails[host.id].pointsEarned).toBe(0);
+
+    // No guesses at all
+    const { room: rEmpty } = setupRound(['Host', 'Alice', 'Bob']);
+    const revealedEmpty = enterRevealPhase(rEmpty);
+    expect(revealedEmpty.round!.scoreDetails[revealedEmpty.players[0].id].pointsEarned).toBe(0);
+  });
+
+  it('does not award points twice on reconnect / repeated enterRevealPhase calls', () => {
+    const { room: r0, answer } = setupRound(['Host', 'Alice', 'Bob']);
+    const [host, alice] = r0.players;
+
+    let room = submitPlayerGuess(r0, alice.id, answer);
+    room = enterRevealPhase(room);
+    const firstScore = room.players.find((p) => p.id === host.id)!.score;
+
+    room = enterRevealPhase(room);
+    expect(room.players.find((p) => p.id === host.id)!.score).toBe(firstScore);
+  });
+
+  it('awards 0 to ranker with 2 participants, enforces equal turns, and reports ties as shared', () => {
+    const { room: r1, answer: a1 } = setupRound(['Team A', 'Team B']);
+    const [teamA, teamB] = r1.players;
+
+    let room = submitPlayerGuess(r1, teamB.id, a1); // Team B gets 8
+    room = enterRevealPhase(room);
+
+    expect(room.round!.scoreDetails[teamA.id].pointsEarned).toBe(0);
+    expect(room.round!.scoreDetails[teamA.id].twoParticipantRule).toBe(true);
+    expect(room.round!.scoreDetails[teamB.id].pointsEarned).toBe(8);
+    expect(canNameWinner(room)).toBe(false); // Round 1: uneven turns
+
+    // Round 2: Team B is ranker, Team A is guesser and also gets 8
+    room = startNewRound(room, DEFAULT_CARDS);
+    const a2 = [...room.round!.cardIds];
+    room = lockProtagonistRanking(room, a2);
+    room = submitPlayerGuess(room, teamA.id, a2);
+    room = enterRevealPhase(room);
+
+    expect(canNameWinner(room)).toBe(true); // Round 2: both had 1 turn as guesser
+    const standings = getStandings(room.players);
+    expect(standings[0].rank).toBe(1);
+    expect(standings[1].rank).toBe(1);
+    expect(standings[0].isTied).toBe(true);
+    expect(standings[1].isTied).toBe(true);
+  });
+
+  it('locks participant count at round start even if 3rd player joins mid-round, and updates on next round', () => {
+    const { room: r1, answer: a1 } = setupRound(['Host', 'Alice']);
+    const [host, alice] = r1.players;
+
+    // 3rd player joins mid-round
+    let room = addPlayerToRoom(r1, 'Charlie').room;
+    room = submitPlayerGuess(room, alice.id, a1);
+    room = enterRevealPhase(room);
+
+    // Round 1 still uses 2-player rule (ranker = 0)
+    expect(room.round!.scoreDetails[host.id].pointsEarned).toBe(0);
+
+    // Round 2 now has 3 players at start -> ranker gets best guesser's points
+    room = startNewRound(room, DEFAULT_CARDS);
+    const a2 = [...room.round!.cardIds];
+    room = lockProtagonistRanking(room, a2);
+    room = submitPlayerGuess(room, host.id, a2); // host guesses in round 2 -> 8 pts
+    room = enterRevealPhase(room);
+    expect(room.round!.scoreDetails[room.round!.protagonistId].pointsEarned).toBe(8);
+  });
+
+  it('has all required Part B translations in all 5 languages', () => {
+    for (const lang of SUPPORTED_LANGUAGES) {
+      expect(t(lang, 'rankerPointsLabel').length).toBeGreaterThan(0);
+      expect(t(lang, 'rankerTwoPlayerLabel').length).toBeGreaterThan(0);
+      expect(t(lang, 'rulesTeamTipHeading').length).toBeGreaterThan(0);
+      expect(t(lang, 'rulesTeamTipText').length).toBeGreaterThan(0);
+      expect(t(lang, 'yourName')).toMatch(/team|lag|equipo|équipe/i);
+    }
+  });
+});

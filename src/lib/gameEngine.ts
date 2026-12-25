@@ -159,6 +159,7 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
   const nextRound: GameRound = {
     roundNumber: isFirstRound ? 1 : room.round!.roundNumber + 1,
     protagonistId,
+    participantCountAtStart: room.players.length,
     cardIds: drawnIds,
     usedCardIdsInRound: [...drawnIds],
     swapsRemaining: MAX_SWAPS_PER_ROUND,
@@ -276,12 +277,16 @@ export function calculateRoundScores(room: GameRoom): {
 
   const answer = round.protagonistRanking;
   const scoreDetails: Record<string, RoundScoreDetail> = {};
+  const participantCount = round.participantCountAtStart ?? room.players.length;
+  const twoParticipantRound = participantCount === 2;
 
-  const updatedPlayers = room.players.map((player) => {
+  let bestGuesserScore = 0;
+
+  // First pass: calculate guesser scores
+  for (const player of room.players) {
+    if (player.id === round.protagonistId) continue;
     const guess = round.guesses[player.id];
-    if (!guess || player.id === round.protagonistId) {
-      return player;
-    }
+    if (!guess) continue;
 
     const matchedIndices: number[] = [];
     for (let i = 0; i < answer.length; i++) {
@@ -294,21 +299,78 @@ export function calculateRoundScores(room: GameRoom): {
     const perfectBonus = correctPositions === CARDS_PER_ROUND ? PERFECT_MATCH_BONUS : 0;
     const pointsEarned = correctPositions * POINTS_PER_MATCH + perfectBonus;
 
+    if (pointsEarned > bestGuesserScore) {
+      bestGuesserScore = pointsEarned;
+    }
+
     scoreDetails[player.id] = {
       playerId: player.id,
       correctPositions,
       perfectBonus,
       pointsEarned,
       matchedIndices,
+      isRanker: false,
+      twoParticipantRule: twoParticipantRound,
     };
+  }
 
+  // Ranker (protagonist) score: same as best guesser with 3+ players, 0 with exactly 2 players
+  const rankerPoints = twoParticipantRound ? 0 : bestGuesserScore;
+  scoreDetails[round.protagonistId] = {
+    playerId: round.protagonistId,
+    correctPositions: 0,
+    perfectBonus: 0,
+    pointsEarned: rankerPoints,
+    matchedIndices: [],
+    isRanker: true,
+    twoParticipantRule: twoParticipantRound,
+  };
+
+  const updatedPlayers = room.players.map((player) => {
+    const detail = scoreDetails[player.id];
+    if (!detail) return player;
     return {
       ...player,
-      score: player.score + pointsEarned,
+      score: player.score + detail.pointsEarned,
     };
   });
 
   return { players: updatedPlayers, scoreDetails };
+}
+
+export function getStandings(players: Player[]): Array<{
+  player: Player;
+  rank: number;
+  isTied: boolean;
+}> {
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  if (sorted.length === 0) return [];
+
+  const scoreCounts = new Map<number, number>();
+  for (const p of sorted) {
+    scoreCounts.set(p.score, (scoreCounts.get(p.score) ?? 0) + 1);
+  }
+
+  let currentRank = 1;
+  return sorted.map((player, idx) => {
+    if (idx > 0 && player.score < sorted[idx - 1].score) {
+      currentRank = idx + 1;
+    }
+    return {
+      player,
+      rank: currentRank,
+      isTied: (scoreCounts.get(player.score) ?? 0) > 1,
+    };
+  });
+}
+
+export function canNameWinner(room: GameRoom): boolean {
+  if (!room.round) return false;
+  if (room.players.length === 2) {
+    // With 2 participants, both must have had the same number of turns as guesser
+    return room.round.roundNumber % 2 === 0;
+  }
+  return true;
 }
 
 export function enterRevealPhase(room: GameRoom): GameRoom {

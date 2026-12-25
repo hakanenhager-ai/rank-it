@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { getNextProtagonistName } from '@/lib/gameEngine';
+import { canNameWinner, getNextProtagonistName, getStandings } from '@/lib/gameEngine';
 import {
   Card,
   GameRoom,
@@ -54,9 +54,8 @@ export function RevealView({
   }, [deck]);
 
   const activeGuess = round.guesses[activePlayerId];
-  const sortedPlayers = useMemo(() => {
-    return [...room.players].sort((a, b) => b.score - a.score);
-  }, [room.players]);
+  const standings = useMemo(() => getStandings(room.players), [room.players]);
+  const evenTurnsReached = canNameWinner(room);
 
   const handleFlipNext = () => {
     // Dramatic reveal: flip #5 -> #4 -> #3 -> #2 -> #1? Or #1 -> #5. Let's reveal sequentially 1..5!
@@ -221,10 +220,10 @@ export function RevealView({
         )}
 
         <div className="space-y-2">
-          {sortedPlayers.map((player, rankIdx) => {
+          {standings.map(({ player, rank, isTied }) => {
             const detail = round.scoreDetails[player.id];
             const isProt = player.id === round.protagonistId;
-            const isLeader = rankIdx === 0 && player.score > 0;
+            const isLeader = rank === 1 && player.score > 0 && evenTurnsReached;
 
             return (
               <div
@@ -236,25 +235,30 @@ export function RevealView({
                     : 'border-white/10 bg-white/[0.04]'
                 )}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                   <span
                     className={cn(
-                      'flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black',
-                      rankIdx === 0
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black',
+                      isLeader
                         ? 'bg-amber-400 text-slate-950'
                         : 'bg-white/10 text-white/75'
                     )}
                   >
-                    {rankIdx + 1}
+                    {rank}
                   </span>
-                  <span className="text-xl">{player.avatarEmoji}</span>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-[family-name:var(--font-display)] text-sm font-bold text-white">
+                  <span className="shrink-0 text-xl">{player.avatarEmoji}</span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate font-[family-name:var(--font-display)] text-sm font-bold text-white">
                         {player.name}
                       </span>
                       {isProt && (
-                        <Crown className="h-3.5 w-3.5 text-amber-300" />
+                        <Crown className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                      )}
+                      {isTied && player.score > 0 && (
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/75">
+                          {t(language, 'sharedTieLabel')}
+                        </span>
                       )}
                     </div>
                     {allRevealed && detail && (
@@ -262,9 +266,18 @@ export function RevealView({
                         <span className="font-semibold text-emerald-300">
                           {t(language, 'roundPts', { pts: detail.pointsEarned })}
                         </span>
-                        <span className="text-white/45">
-                          ({detail.correctPositions}/5)
-                        </span>
+                        {detail.isRanker ? (
+                          <span className="text-amber-200/80">
+                            ·{' '}
+                            {detail.twoParticipantRule
+                              ? t(language, 'rankerTwoPlayerLabel')
+                              : t(language, 'rankerPointsLabel')}
+                          </span>
+                        ) : (
+                          <span className="text-white/45">
+                            ({detail.correctPositions}/5)
+                          </span>
+                        )}
                         {detail.perfectBonus > 0 && (
                           <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-200">
                             {t(language, 'perfectBonusBanner', {
@@ -277,13 +290,19 @@ export function RevealView({
                   </div>
                 </div>
 
-                <span className="font-[family-name:var(--font-display)] text-lg font-black text-white">
+                <span className="shrink-0 font-[family-name:var(--font-display)] text-lg font-black text-white">
                   {t(language, 'totalScore', { score: player.score })}
                 </span>
               </div>
             );
           })}
         </div>
+
+        {!evenTurnsReached && allRevealed && (
+          <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-center text-xs font-semibold text-amber-200">
+            {t(language, 'twoPlayerEvenTurnsHint')}
+          </div>
+        )}
 
         {/* Next round CTA — rotates protagonist automatically! */}
         <div className="space-y-2 pt-1">
