@@ -195,12 +195,22 @@ export function RankingBoard({
     setHoverIndex(null);
   };
 
+  const handleHandlePointerCancel = (e: React.PointerEvent<HTMLElement>) => {
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    setDraggingIndex(null);
+    setHoverIndex(null);
+  };
+
   const getDragSurfaceProps = (idx: number) => ({
     onPointerDown: (e: React.PointerEvent<HTMLElement>) =>
       handleHandlePointerDown(e, idx),
     onPointerMove: handleHandlePointerMove,
     onPointerUp: handleHandlePointerUp,
-    onPointerCancel: handleHandlePointerUp,
+    onPointerCancel: handleHandlePointerCancel,
   });
 
   const handleCardTap = (idx: number) => {
@@ -295,11 +305,6 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => handleCardTap(idx)}
                 style={{
                   backgroundColor: rankColors[idx] ?? '#e4e4e4',
@@ -312,7 +317,7 @@ export function RankingBoard({
                   'flex items-center gap-2.5 px-2.5 sm:px-3.5 transition-transform',
                   POP_BLOCK_PADDING[idx],
                   isDragging && 'opacity-65 scale-[0.98]',
-                  isHoverTarget && 'ring-4 ring-inset ring-black',
+                  isHoverTarget && 'ranking-drop-target',
                   isSelected && 'ring-4 ring-inset ring-black brightness-105',
                   !disabled && 'cursor-grab active:cursor-grabbing'
                 )}
@@ -414,17 +419,12 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => handleCardTap(idx)}
                 className={cn(
                   PAPER_REAM_INSETS[idx],
                   'transition-transform',
                   isDragging && 'opacity-70 scale-[0.98]',
-                  isHoverTarget && 'ring-2 ring-[#2D8E2D]',
+                  isHoverTarget && 'ranking-drop-target',
                   isSelected && 'ring-2 ring-[#00421B] scale-[1.01]',
                   !disabled && 'cursor-grab active:cursor-grabbing'
                 )}
@@ -539,11 +539,6 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => handleCardTap(idx)}
                 style={{
                   transform: `rotate(${PHYSICAL_ROTATIONS[idx]})`,
@@ -552,7 +547,7 @@ export function RankingBoard({
                 className={cn(
                   'relative rounded-[14px] bg-white p-1.5 text-[#1c1c1c] transition-transform',
                   isDragging && 'scale-[1.03] opacity-75',
-                  isHoverTarget && 'ring-4 ring-[#ffc83d]',
+                  isHoverTarget && 'ranking-drop-target',
                   isSelected && 'ring-4 ring-[#ffc83d] scale-[1.02]',
                   !disabled && 'cursor-grab active:cursor-grabbing'
                 )}
@@ -663,16 +658,11 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => handleCardTap(idx)}
                 className={cn(
                   'flex items-center gap-3 py-3.5 transition',
                   isDragging && 'opacity-50',
-                  isHoverTarget && 'bg-[#2446e8]/8',
+                  isHoverTarget && 'ranking-drop-target',
                   isSelected && 'bg-[#2446e8]/12',
                   !disabled && 'cursor-grab active:cursor-grabbing'
                 )}
@@ -769,11 +759,6 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => handleCardTap(idx)}
                 style={{
                   backgroundColor: rankColors[idx] ?? '#7a2415',
@@ -783,7 +768,7 @@ export function RankingBoard({
                   SEVENTIES_WIDTHS[idx],
                   'flex items-center gap-3 rounded-r-full py-3 pl-3 pr-5 shadow-md transition-transform',
                   isDragging && 'opacity-70 scale-[0.98]',
-                  isHoverTarget && 'ring-4 ring-[#3b1a10]',
+                  isHoverTarget && 'ranking-drop-target',
                   isSelected && 'ring-4 ring-[#3b1a10] scale-[1.01]',
                   !disabled && 'cursor-grab active:cursor-grabbing'
                 )}
@@ -871,6 +856,11 @@ export function RankingBoard({
             const category = getCategoryById(card.category);
             const rowColor = rankColors[idx] ?? '#ffe14a';
             const isActiveRow = activeIdx === idx;
+            const isDragging = draggingIndex === idx;
+            const isHoverTarget =
+              hoverIndex === idx &&
+              draggingIndex !== null &&
+              draggingIndex !== idx;
 
             return (
               <div
@@ -878,12 +868,11 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => {
+                  if (movedRef.current) {
+                    movedRef.current = false;
+                    return;
+                  }
                   if (disabled) return;
                   if (selectedIndex !== null && selectedIndex !== idx) {
                     swapPositions(selectedIndex, idx);
@@ -896,7 +885,11 @@ export function RankingBoard({
                   borderColor: isActiveRow ? '#5cf2ff' : 'transparent',
                   color: rowColor,
                 }}
-                className="flex cursor-pointer items-center gap-2.5 border-4 px-2 py-2.5 transition"
+                className={cn(
+                  'flex cursor-pointer items-center gap-2.5 border-4 px-2 py-2.5 transition',
+                  isDragging && 'opacity-65 scale-[0.98]',
+                  isHoverTarget && 'ranking-drop-target'
+                )}
               >
                 <button
                   type="button"
@@ -989,6 +982,11 @@ export function RankingBoard({
           {cards.map((card, idx) => {
             const category = getCategoryById(card.category);
             const isSelected = activeIdx === idx;
+            const isDragging = draggingIndex === idx;
+            const isHoverTarget =
+              hoverIndex === idx &&
+              draggingIndex !== null &&
+              draggingIndex !== idx;
             const { rows, cols } = formatSplitFlapRows(getLocalizedText(card.text, language));
 
             return (
@@ -997,16 +995,21 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
-                onClick={() => setSelectedIndex(idx)}
+                onClick={() => {
+                  if (movedRef.current) {
+                    movedRef.current = false;
+                    return;
+                  }
+                  setSelectedIndex(idx);
+                }}
                 style={{
                   backgroundColor: isSelected ? '#34383e' : 'transparent',
                 }}
-                className="flex cursor-pointer items-center gap-2.5 rounded-md p-2 transition"
+                className={cn(
+                  'flex cursor-pointer items-center gap-2.5 rounded-md p-2 transition',
+                  isDragging && 'opacity-65 scale-[0.98]',
+                  isHoverTarget && 'ranking-drop-target'
+                )}
               >
                 <button
                   type="button"
@@ -1116,6 +1119,11 @@ export function RankingBoard({
             const bg = rankColors[idx] ?? '#f3b91b';
             const fg = rankTextColors[idx] ?? '#141414';
             const isSelected = selectedIndex === idx;
+            const isDragging = draggingIndex === idx;
+            const isHoverTarget =
+              hoverIndex === idx &&
+              draggingIndex !== null &&
+              draggingIndex !== idx;
 
             return (
               <div
@@ -1123,15 +1131,12 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
                 onClick={() => handleCardTap(idx)}
                 className={cn(
                   'flex cursor-pointer flex-col transition-transform',
-                  isSelected && 'ring-4 ring-[#141414] scale-[1.02]'
+                  isSelected && 'ring-4 ring-[#141414] scale-[1.02]',
+                  isDragging && 'opacity-65 scale-[0.98]',
+                  isHoverTarget && 'ranking-drop-target'
                 )}
               >
                 <div
@@ -1227,6 +1232,11 @@ export function RankingBoard({
           {cards.map((card, idx) => {
             const category = getCategoryById(card.category);
             const isSelected = selectedIndex === idx;
+            const isDragging = draggingIndex === idx;
+            const isHoverTarget =
+              hoverIndex === idx &&
+              draggingIndex !== null &&
+              draggingIndex !== idx;
             const rankColor = rankColors[idx] ?? '#c4361f';
 
             return (
@@ -1235,24 +1245,28 @@ export function RankingBoard({
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
-                draggable={!disabled}
-                onDragStart={(e) => handleDragStart(e, idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
-                onDrop={(e) => handleDrop(e, idx)}
-                onDragEnd={handleDragEnd}
-                onClick={() => setSelectedIndex(idx)}
+                onClick={() => {
+                  if (movedRef.current) {
+                    movedRef.current = false;
+                    return;
+                  }
+                  setSelectedIndex(idx);
+                }}
                 style={{
                   boxShadow: '0 4px 0 #0d0d0f, 0 8px 12px rgba(20,50,60,0.3)',
                 }}
                 className={cn(
                   MIXTAPE_OFFSETS[idx],
                   'flex cursor-pointer gap-2 rounded-[9px] bg-[#232327] p-2 transition',
-                  isSelected && 'ring-3 ring-[#c4231f]'
+                  isSelected && 'ring-3 ring-[#c4231f]',
+                  isDragging && 'opacity-65 scale-[0.98]',
+                  isHoverTarget && 'ranking-drop-target'
                 )}
               >
                 <div
+                  {...getDragSurfaceProps(idx)}
                   style={{ background: MIXTAPE_STRIPES[idx] }}
-                  className="flex min-w-0 flex-1 items-center gap-2 rounded-[5px] px-2.5 pb-4 pt-2"
+                  className="touch-drag-card flex min-w-0 flex-1 cursor-grab items-center gap-2 rounded-[5px] px-2.5 pb-4 pt-2 active:cursor-grabbing"
                 >
                   <button
                     type="button"
@@ -1373,11 +1387,6 @@ export function RankingBoard({
               ref={(el) => {
                 rowRefs.current[idx] = el;
               }}
-              draggable={!disabled}
-              onDragStart={(e) => handleDragStart(e, idx)}
-              onDragOver={(e) => handleDragOver(e, idx)}
-              onDrop={(e) => handleDrop(e, idx)}
-              onDragEnd={handleDragEnd}
               onClick={() => handleCardTap(idx)}
               style={{
                 animationDelay: `${idx * 55}ms`,
@@ -1393,7 +1402,7 @@ export function RankingBoard({
               className={cn(
                 'paper-card animate-card-deal group relative flex flex-col overflow-hidden rounded-2xl border-2',
                 isDragging && 'paper-card-dragging',
-                isHoverTarget && 'translate-y-0.5 ring-4 ring-pink-400/40',
+                isHoverTarget && 'ranking-drop-target',
                 isSelected && '-rotate-1 scale-[1.015] ring-4 ring-amber-400/45',
                 !disabled && 'cursor-grab active:cursor-grabbing'
               )}
