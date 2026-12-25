@@ -1,8 +1,10 @@
 import {
+  Briefcase,
   Coffee,
   Flame,
   Heart,
   PenLine,
+  Plane,
   Sparkles,
   Star,
   Trophy,
@@ -37,6 +39,10 @@ export function CategoryIcon({ name, className = 'w-4 h-4' }: CategoryIconProps)
       return <Flame className={className} />;
     case 'Zap':
       return <Zap className={className} />;
+    case 'Plane':
+      return <Plane className={className} />;
+    case 'Briefcase':
+      return <Briefcase className={className} />;
     case 'PenLine':
       return <PenLine className={className} />;
   }

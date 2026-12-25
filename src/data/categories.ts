@@ -2,20 +2,20 @@ import { CategoryDefinition, CategoryId } from '@/types/game';
 
 export const CATEGORIES: CategoryDefinition[] = [
   {
-    id: 'food',
+    id: 'food-drink',
     isPremium: false,
     iconName: 'Utensils',
     accent: '#f97316',
-    accentSoft: 'rgba(251, 146, 60, 0.16)',
-    border: 'rgba(251, 146, 60, 0.45)',
+    accentSoft: 'rgba(249, 115, 22, 0.16)',
+    border: 'rgba(249, 115, 22, 0.45)',
     badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
     gradient: 'from-orange-500/25 via-amber-500/10 to-transparent',
     label: {
-      en: 'Food & Drink',
       sv: 'Mat & Dryck',
+      en: 'Food & Drink',
+      es: 'Comida y bebida',
       fr: 'Cuisine et boissons',
       de: 'Essen & Trinken',
-      es: 'Comida y bebida',
     },
     description: {
       en: 'Cravings, guilty pleasures & culinary debates',
@@ -26,20 +26,20 @@ export const CATEGORIES: CategoryDefinition[] = [
     },
   },
   {
-    id: 'tv',
+    id: 'tv-shows',
     isPremium: false,
     iconName: 'Tv',
     accent: '#0ea5e9',
-    accentSoft: 'rgba(56, 189, 248, 0.16)',
-    border: 'rgba(56, 189, 248, 0.45)',
+    accentSoft: 'rgba(14, 165, 233, 0.16)',
+    border: 'rgba(14, 165, 233, 0.45)',
     badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
     gradient: 'from-sky-500/25 via-cyan-500/10 to-transparent',
     label: {
-      en: 'TV & Shows',
       sv: 'TV & Serier',
+      en: 'TV & Shows',
+      es: 'Tele y series',
       fr: 'Télé et séries',
       de: 'TV & Serien',
-      es: 'Tele y series',
     },
     description: {
       en: 'Binge-worthy hits, reality chaos & classics',
@@ -54,16 +54,16 @@ export const CATEGORIES: CategoryDefinition[] = [
     isPremium: false,
     iconName: 'Sparkles',
     accent: '#8b5cf6',
-    accentSoft: 'rgba(167, 139, 250, 0.16)',
-    border: 'rgba(167, 139, 250, 0.45)',
+    accentSoft: 'rgba(139, 92, 246, 0.16)',
+    border: 'rgba(139, 92, 246, 0.45)',
     badgeClass: 'bg-violet-500/20 text-violet-300 border-violet-400/40',
     gradient: 'from-violet-500/25 via-purple-500/10 to-transparent',
     label: {
-      en: 'Entertainment',
       sv: 'Underhållning & Kultur',
+      en: 'Entertainment',
+      es: 'Ocio y cultura',
       fr: 'Divertissement et culture',
       de: 'Unterhaltung & Kultur',
-      es: 'Ocio y cultura',
     },
     description: {
       en: 'Music, movies, games & pop culture moments',
@@ -78,16 +78,16 @@ export const CATEGORIES: CategoryDefinition[] = [
     isPremium: false,
     iconName: 'Star',
     accent: '#eab308',
-    accentSoft: 'rgba(250, 204, 21, 0.16)',
-    border: 'rgba(250, 204, 21, 0.45)',
+    accentSoft: 'rgba(234, 179, 8, 0.16)',
+    border: 'rgba(234, 179, 8, 0.45)',
     badgeClass: 'bg-yellow-500/20 text-yellow-200 border-yellow-400/40',
     gradient: 'from-yellow-500/25 via-amber-400/10 to-transparent',
     label: {
-      en: 'Celebrities',
       sv: 'Kändisar',
+      en: 'Celebrities',
+      es: 'Famosos',
       fr: 'Célébrités',
       de: 'Promis',
-      es: 'Famosos',
     },
     description: {
       en: 'Icons, pop stars, actors & big personalities',
@@ -98,20 +98,20 @@ export const CATEGORIES: CategoryDefinition[] = [
     },
   },
   {
-    id: 'sports',
+    id: 'sports-leisure',
     isPremium: false,
     iconName: 'Trophy',
     accent: '#10b981',
-    accentSoft: 'rgba(52, 211, 153, 0.16)',
-    border: 'rgba(52, 211, 153, 0.45)',
+    accentSoft: 'rgba(16, 185, 129, 0.16)',
+    border: 'rgba(16, 185, 129, 0.45)',
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
     gradient: 'from-emerald-500/25 via-teal-500/10 to-transparent',
     label: {
-      en: 'Sports & Leisure',
       sv: 'Sport & Fritid',
+      en: 'Sports & Leisure',
+      es: 'Deporte y tiempo libre',
       fr: 'Sports et loisirs',
       de: 'Sport & Freizeit',
-      es: 'Deporte y tiempo libre',
     },
     description: {
       en: 'Games, workouts, weekend trips & hobbies',
@@ -122,7 +122,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     },
   },
   {
-    id: 'everyday',
+    id: 'everyday-life',
     isPremium: false,
     iconName: 'Coffee',
     accent: '#94a3b8',
@@ -131,11 +131,11 @@ export const CATEGORIES: CategoryDefinition[] = [
     badgeClass: 'bg-slate-400/20 text-slate-200 border-slate-400/45',
     gradient: 'from-slate-400/25 via-slate-500/10 to-transparent',
     label: {
-      en: 'Everyday Life',
       sv: 'Vardagsföreteelser',
+      en: 'Everyday Life',
+      es: 'Vida cotidiana',
       fr: 'Vie quotidienne',
       de: 'Alltag',
-      es: 'Vida cotidiana',
     },
     description: {
       en: 'Daily habits, small joys & relatable struggles',
@@ -146,7 +146,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     },
   },
   {
-    id: 'romance',
+    id: 'romance-dating',
     isPremium: false,
     iconName: 'Heart',
     accent: '#f472b6',
@@ -155,11 +155,11 @@ export const CATEGORIES: CategoryDefinition[] = [
     badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-400/40',
     gradient: 'from-pink-500/25 via-rose-500/10 to-transparent',
     label: {
-      en: 'Romance & Dating',
       sv: 'Romantik & Dejting',
+      en: 'Romance & Dating',
+      es: 'Romance y citas',
       fr: 'Amour et rencontres',
       de: 'Romantik & Dating',
-      es: 'Romance y citas',
     },
     description: {
       en: 'First dates, green flags & relationship quirks',
@@ -179,11 +179,11 @@ export const CATEGORIES: CategoryDefinition[] = [
     badgeClass: 'bg-red-500/25 text-red-200 border-red-400/50',
     gradient: 'from-red-500/30 via-rose-600/15 to-transparent',
     label: {
-      en: 'Provocative',
       sv: 'Provocerande',
+      en: 'Provocative',
+      es: 'Provocador',
       fr: 'Provocant',
       de: 'Provokant',
-      es: 'Provocador',
     },
     description: {
       en: 'Hot takes, taboos & uncomfortable truths',
@@ -191,6 +191,54 @@ export const CATEGORIES: CategoryDefinition[] = [
       fr: 'Avis tranchés, tabous & vérités qui piquent',
       de: 'Heiße Thesen, Tabus & unbequeme Wahrheiten',
       es: 'Opiniones polémicas, tabúes y verdades',
+    },
+  },
+  {
+    id: 'travel',
+    isPremium: false,
+    iconName: 'Plane',
+    accent: '#14b8a6',
+    accentSoft: 'rgba(20, 184, 166, 0.18)',
+    border: 'rgba(20, 184, 166, 0.5)',
+    badgeClass: 'bg-teal-500/20 text-teal-200 border-teal-400/45',
+    gradient: 'from-teal-500/25 via-emerald-500/10 to-transparent',
+    label: {
+      sv: 'Resor',
+      en: 'Travel',
+      es: 'Viajes',
+      fr: 'Voyages',
+      de: 'Reisen',
+    },
+    description: {
+      sv: 'Resmål, flygstrul & semesterdrömmar',
+      en: 'Destinations, flight chaos & holiday dreams',
+      es: 'Destinos, vuelos y sueños de vacaciones',
+      fr: 'Destinations, vols et rêves d’évasion',
+      de: 'Reiseziele, Flugchaos & Urlaubsträume',
+    },
+  },
+  {
+    id: 'office-life',
+    isPremium: false,
+    iconName: 'Briefcase',
+    accent: '#6366f1',
+    accentSoft: 'rgba(99, 102, 241, 0.18)',
+    border: 'rgba(99, 102, 241, 0.5)',
+    badgeClass: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/45',
+    gradient: 'from-indigo-500/25 via-blue-500/10 to-transparent',
+    label: {
+      sv: 'På jobbet',
+      en: 'Office Life',
+      es: 'Vida de oficina',
+      fr: 'Vie de bureau',
+      de: 'Büroalltag',
+    },
+    description: {
+      sv: 'Möten, fikapauser & kollegornas egenheter',
+      en: 'Meetings, coffee breaks & coworker habits',
+      es: 'Reuniones, pausas y manías de oficina',
+      fr: 'Réunions, pauses café & collègues',
+      de: 'Meetings, Kaffeepausen & Kollegen-Macken',
     },
   },
   {
@@ -219,9 +267,9 @@ export const CATEGORIES: CategoryDefinition[] = [
     },
   },
   {
-    id: 'spicy',
+    id: 'spicy-sex',
     isPremium: true,
-    isAdult: true,
+    adultOnly: true,
     iconName: 'Flame',
     accent: '#d946ef',
     accentSoft: 'rgba(217, 70, 239, 0.18)',
@@ -229,11 +277,11 @@ export const CATEGORIES: CategoryDefinition[] = [
     badgeClass: 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/50',
     gradient: 'from-fuchsia-600/30 via-purple-600/15 to-transparent',
     label: {
-      en: 'Spicy & Sex (18+)',
       sv: 'Snusk & Sex (18+)',
+      en: 'Spicy & Sex (18+)',
+      es: 'Picante y sexo (18+)',
       fr: 'Coquin et sexe (18+)',
       de: 'Heiß & Sex (18+)',
-      es: 'Picante y sexo (18+)',
     },
     description: {
       en: 'Bold after-dark questions for brave groups',
@@ -245,8 +293,13 @@ export const CATEGORIES: CategoryDefinition[] = [
   },
 ];
 
+// "All Free" selects categories 1-10 and never 18+ or Custom
 export const FREE_CATEGORY_IDS: CategoryId[] = CATEGORIES.filter(
-  (c) => !c.isPremium
+  (c) => !c.isPremium && !c.adultOnly && !c.isCustom
+).map((c) => c.id);
+
+export const ADULT_CATEGORY_IDS: CategoryId[] = CATEGORIES.filter(
+  (c) => Boolean(c.adultOnly)
 ).map((c) => c.id);
 
 export const PREMIUM_CATEGORY_IDS: CategoryId[] = CATEGORIES.filter(
@@ -255,4 +308,8 @@ export const PREMIUM_CATEGORY_IDS: CategoryId[] = CATEGORIES.filter(
 
 export function getCategoryById(id: CategoryId): CategoryDefinition {
   return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
+}
+
+export function isAdultCategory(id: CategoryId): boolean {
+  return Boolean(CATEGORIES.find((c) => c.id === id)?.adultOnly);
 }

@@ -10,7 +10,7 @@ import {
   POINTS_PER_MATCH,
   RoundScoreDetail,
 } from '@/types/game';
-import { drawCards, shuffle } from './deck';
+import { drawCards, filterAllowedCategories, shuffle } from './deck';
 
 const AVATAR_COLORS = [
   '#fb7185', // rose
@@ -89,12 +89,17 @@ export function createRoom(params: {
   const hostPlayer = createPlayer(params.hostName, { isHost: true, existingCount: 0 });
   const now = Date.now();
 
+  const safeCategories = filterAllowedCategories(
+    params.selectedCategories,
+    params.unlockedByHost
+  );
+
   const room: GameRoom = {
     code,
     createdAt: now,
     updatedAt: now,
     hostId: hostPlayer.id,
-    selectedCategories: params.selectedCategories,
+    selectedCategories: safeCategories.length > 0 ? safeCategories : ['food-drink'],
     unlockedByHost: [...params.unlockedByHost],
     players: [hostPlayer],
     protagonistOrder: [hostPlayer.id],
@@ -138,7 +143,17 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
     : (room.currentProtagonistIndex + 1) % safeOrder.length;
 
   const protagonistId = safeOrder[nextIndex];
-  const drawn = drawCards(deck, room.selectedCategories, CARDS_PER_ROUND, room.usedCardIds);
+  const safeCategories = filterAllowedCategories(
+    room.selectedCategories,
+    room.unlockedByHost
+  );
+  const drawn = drawCards(
+    deck,
+    safeCategories.length > 0 ? safeCategories : ['food-drink'],
+    CARDS_PER_ROUND,
+    room.usedCardIds,
+    room.unlockedByHost
+  );
   const drawnIds = drawn.map((c) => c.id);
 
   const nextRound: GameRound = {
@@ -178,12 +193,21 @@ export function swapCardInRound(
   const exclude = Array.from(
     new Set([...room.usedCardIds, ...room.round.usedCardIdsInRound, ...room.round.cardIds])
   );
-  const poolCategories =
+  const rawPool =
     targetCategory && targetCategory !== 'random'
       ? [targetCategory]
       : room.selectedCategories;
 
-  const replacementPool = drawCards(deck, poolCategories, 1, exclude);
+  const poolCategories = filterAllowedCategories(rawPool, room.unlockedByHost);
+  if (poolCategories.length === 0) return room;
+
+  const replacementPool = drawCards(
+    deck,
+    poolCategories,
+    1,
+    exclude,
+    room.unlockedByHost
+  );
   const replacement = replacementPool[0];
   if (!replacement || room.round.cardIds.includes(replacement.id)) return room;
 

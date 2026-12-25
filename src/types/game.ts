@@ -1,16 +1,18 @@
 export type Language = 'en' | 'sv' | 'fr' | 'de' | 'es';
 
 export type CategoryId =
-  | 'food'
-  | 'tv'
+  | 'food-drink'
+  | 'tv-shows'
   | 'entertainment'
   | 'celebrities'
-  | 'sports'
-  | 'everyday'
-  | 'romance'
-  | 'spicy'
+  | 'sports-leisure'
+  | 'everyday-life'
+  | 'romance-dating'
   | 'provocative'
-  | 'custom';
+  | 'travel'
+  | 'office-life'
+  | 'custom'
+  | 'spicy-sex';
 
 export type LocalizedText = Record<Language, string>;
 
@@ -23,7 +25,7 @@ export interface Card {
 export interface CategoryDefinition {
   id: CategoryId;
   isPremium: boolean;
-  isAdult?: boolean;
+  adultOnly?: boolean;
   isCustom?: boolean;
   iconName:
     | 'Utensils'
@@ -35,6 +37,8 @@ export interface CategoryDefinition {
     | 'Heart'
     | 'Flame'
     | 'Zap'
+    | 'Plane'
+    | 'Briefcase'
     | 'PenLine';
   accent: string;
   accentSoft: string;

@@ -1,4 +1,5 @@
 import { Card, GameRoom, LocalPreferences } from '@/types/game';
+import { migratePreferences, migrateRoom } from './migration';
 
 /**
  * Modular storage interface so localStorage can easily be swapped out
@@ -59,7 +60,8 @@ class LocalStorageGameAdapter implements GameStorageAdapter {
   getRoom(code: string): GameRoom | null {
     if (!isBrowser()) return null;
     const normalized = code.trim();
-    return safeParse<GameRoom>(window.localStorage.getItem(`${ROOM_PREFIX}${normalized}`));
+    const parsed = safeParse<GameRoom>(window.localStorage.getItem(`${ROOM_PREFIX}${normalized}`));
+    return parsed ? migrateRoom(parsed) : null;
   }
 
   saveRoom(room: GameRoom): void {
@@ -117,13 +119,13 @@ class LocalStorageGameAdapter implements GameStorageAdapter {
   getPreferences(): LocalPreferences {
     if (!isBrowser()) return DEFAULT_PREFS;
     const saved = safeParse<Partial<LocalPreferences>>(window.localStorage.getItem(PREFS_KEY));
-    return {
+    return migratePreferences({
       language: saved?.language ?? DEFAULT_PREFS.language,
       unlockedCategories: Array.isArray(saved?.unlockedCategories)
         ? saved!.unlockedCategories
         : [],
       lastPlayerName: saved?.lastPlayerName ?? '',
-    };
+    });
   }
 
   savePreferences(prefs: LocalPreferences): void {

@@ -85,7 +85,7 @@ export function UnlockModal({
         </div>
 
         {/* 18+ warning for spicy */}
-        {category.isAdult && (
+        {category.adultOnly && (
           <div className="relative mt-4 flex items-center gap-2 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200">
             <ShieldAlert className="h-4 w-4 shrink-0 text-rose-300" />
             <span>{t(language, 'unlockAdultWarning')}</span>

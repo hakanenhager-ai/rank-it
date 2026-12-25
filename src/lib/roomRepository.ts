@@ -1,4 +1,5 @@
 import { GameRoom } from '@/types/game';
+import { migrateRoom } from './migration';
 import { gameStorage } from './storage';
 import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
 
@@ -31,7 +32,8 @@ export const roomRepository = {
       return gameStorage.getRoom(cleanCode);
     }
 
-    const room = (data?.data as GameRoom | undefined) ?? null;
+    const rawRoom = (data?.data as GameRoom | undefined) ?? null;
+    const room = rawRoom ? migrateRoom(rawRoom) : null;
     if (room) {
       gameStorage.saveRoom(room);
     }
@@ -102,8 +104,9 @@ export const roomRepository = {
           filter: `code=eq.${cleanCode}`,
         },
         (payload) => {
-          const nextRoom = (payload.new as { data?: GameRoom } | null)?.data;
-          if (nextRoom && nextRoom.code === cleanCode) {
+          const rawNext = (payload.new as { data?: GameRoom } | null)?.data;
+          if (rawNext && rawNext.code === cleanCode) {
+            const nextRoom = migrateRoom(rawNext);
             gameStorage.saveRoom(nextRoom);
             onRoomUpdate(nextRoom);
           }

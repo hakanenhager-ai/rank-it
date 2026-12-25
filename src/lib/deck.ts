@@ -1,6 +1,7 @@
 import defaultCardsJson from '@/data/cards.json';
-import { CATEGORIES } from '@/data/categories';
+import { CATEGORIES, isAdultCategory } from '@/data/categories';
 import { Card, CategoryId, Language, LocalizedText, SUPPORTED_LANGUAGES } from '@/types/game';
+import { migrateCategoryId } from './migration';
 import { gameStorage } from './storage';
 
 const VALID_CATEGORIES = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
@@ -51,16 +52,18 @@ export function getCardById(cards: Card[], id: string): Card | undefined {
 
 export function getDeckBreakdown(cards: Card[]): Record<CategoryId, number> {
   const counts: Record<CategoryId, number> = {
-    food: 0,
-    tv: 0,
+    'food-drink': 0,
+    'tv-shows': 0,
     entertainment: 0,
     celebrities: 0,
-    sports: 0,
-    everyday: 0,
-    romance: 0,
-    spicy: 0,
+    'sports-leisure': 0,
+    'everyday-life': 0,
+    'romance-dating': 0,
     provocative: 0,
+    travel: 0,
+    'office-life': 0,
     custom: 0,
+    'spicy-sex': 0,
   };
   for (const card of cards) {
     if (counts[card.category] !== undefined) {
@@ -117,8 +120,8 @@ export function validateAndParseDeckJson(rawInput: string): {
       return { error: `Card at index ${i} is missing a valid string "id".` };
     }
 
-    const category = item.category as CategoryId;
-    if (!VALID_CATEGORIES.has(category)) {
+    const category = migrateCategoryId(item.category);
+    if (!category || !VALID_CATEGORIES.has(category)) {
       return {
         error: `Card "${id}" has invalid category "${String(item.category)}". Allowed: ${Array.from(VALID_CATEGORIES).join(', ')}.`,
       };
@@ -161,16 +164,31 @@ export function shuffle<T>(items: T[]): T[] {
   return arr;
 }
 
+export function filterAllowedCategories(
+  categories: CategoryId[],
+  unlockedByHost: CategoryId[] = []
+): CategoryId[] {
+  const unlocked = new Set(unlockedByHost);
+  return categories.filter((catId) => !isAdultCategory(catId) || unlocked.has(catId));
+}
+
 export function drawCards(
   deck: Card[],
   categories: CategoryId[],
   count: number,
-  excludeIds: string[] = []
+  excludeIds: string[] = [],
+  unlockedByHost: CategoryId[] = []
 ): Card[] {
-  const allowedCategories = new Set(categories);
+  const safeCategories = filterAllowedCategories(categories, unlockedByHost);
+  const allowedCategories = new Set(safeCategories);
   const exclude = new Set(excludeIds);
 
-  const inCategory = deck.filter((c) => allowedCategories.has(c.category));
+  // Never deal adultOnly cards unless their category is explicitly unlocked for the room
+  const inCategory = deck.filter(
+    (c) =>
+      allowedCategories.has(c.category) &&
+      (!isAdultCategory(c.category) || unlockedByHost.includes(c.category))
+  );
   let candidates = inCategory.filter((c) => !exclude.has(c.id));
 
   // If the pool runs out of unused cards, recycle from the selected categories

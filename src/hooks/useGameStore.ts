@@ -156,7 +156,7 @@ export function useGameStore(): GameStoreState {
         const updatedRoom: GameRoom = {
           ...existingRoom,
           unlockedByHost: nextUnlocked,
-          selectedCategories: nextCategories.length > 0 ? nextCategories : ['food'],
+          selectedCategories: nextCategories.length > 0 ? nextCategories : ['food-drink'],
           updatedAt: Date.now(),
         };
         setRoom(updatedRoom);

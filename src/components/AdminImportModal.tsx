@@ -132,7 +132,7 @@ export function AdminImportModal({
     const sample = [
       {
         id: 'food-custom-1',
-        category: 'food',
+        category: 'food-drink',
         text: {
           en: 'Crispy Swedish waffles with jam',
           sv: 'Frasiga våfflor med sylt och grädde',

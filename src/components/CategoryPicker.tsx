@@ -79,7 +79,8 @@ export function CategoryPicker({
 
       <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
         {CATEGORIES.map((cat) => {
-          const isUnlocked = !cat.isPremium || unlockedCategories.includes(cat.id);
+          const isUnlocked =
+            (!cat.isPremium && !cat.adultOnly) || unlockedCategories.includes(cat.id);
           const isSelected = selected.includes(cat.id) && isUnlocked;
           const cardCount = deckCounts ? deckCounts[cat.id] : 10;
 
