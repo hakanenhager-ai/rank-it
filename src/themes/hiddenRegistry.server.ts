@@ -44,7 +44,7 @@ export const HIDDEN_THEMES: Record<string, ThemeDefinition> = {
       radius: '4px',
       radiusCard: '3px',
       shadow: '0 5px 12px rgba(0, 66, 27, 0.12)',
-      primaryBg: '#2D8E2D',
+      primaryBg: '#247A24',
       primaryText: '#FFFFFF',
       primaryBorder: '#00421B',
       accentBg: '#D3E8D3',

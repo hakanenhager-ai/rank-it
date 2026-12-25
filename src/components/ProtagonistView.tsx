@@ -58,19 +58,31 @@ export function ProtagonistView({
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-amber-400/35 bg-amber-500/15 text-4xl shadow-xl">
             {protagonist?.avatarEmoji ?? '🎭'}
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-violet-200">
+          <span
+            style={{
+              backgroundColor: 'var(--t-accent-bg)',
+              color: 'var(--t-accent-text)',
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider"
+          >
             {t(language, 'roundBadge', { num: round.roundNumber })}
           </span>
-          <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-black text-white">
+          <h2
+            style={{ color: 'var(--t-text)' }}
+            className="theme-font-display mt-3 text-2xl font-black"
+          >
             {t(language, 'waitingForProtagonist', {
               name: protagonist?.name ?? 'Player',
             })}
           </h2>
-          <p className="mt-2 text-sm text-white/60">
+          <p style={{ color: 'var(--t-text-muted)' }} className="mt-2 text-sm">
             {t(language, 'waitingProtagonistSub')}
           </p>
 
-          <div className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-white/45">
+          <div
+            style={{ color: 'var(--t-text-muted)' }}
+            className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold"
+          >
             <EyeOff className="h-4 w-4" />
             <span>
               {t(language, 'protagonistRole')}: {protagonist?.name}

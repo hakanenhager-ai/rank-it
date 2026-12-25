@@ -61,26 +61,46 @@ export function GuesserView({
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-300 shadow-lg shadow-emerald-500/20">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-black text-white">
+          <h2
+            style={{ color: 'var(--t-text)' }}
+            className="theme-font-display text-2xl font-black"
+          >
             {t(language, 'guessLockedTitle')}
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-white/65">
+          <p
+            style={{ color: 'var(--t-text-muted)' }}
+            className="mx-auto mt-2 max-w-md text-sm"
+          >
             {t(language, 'guessLockedSub', { name: protagonist?.name ?? '' })}
           </p>
 
           <div className="mt-6 space-y-2 text-left">
-            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-white/45">
+            <p
+              style={{ color: 'var(--t-text-muted)' }}
+              className="px-1 text-[11px] font-bold uppercase tracking-wider"
+            >
               {t(language, 'yourLockedOrder')}
             </p>
             {orderedCards.map((card, i) => (
               <div
                 key={card.id}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
+                style={{
+                  borderColor: 'var(--t-border)',
+                  backgroundColor: 'var(--t-surface-muted)',
+                  color: 'var(--t-text)',
+                }}
+                className="flex items-center gap-3 rounded-2xl border px-3.5 py-2.5"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 font-[family-name:var(--font-display)] text-xs font-black text-white">
+                <span
+                  style={{
+                    backgroundColor: 'var(--t-surface-elevated)',
+                    color: 'var(--t-text)',
+                  }}
+                  className="theme-font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black"
+                >
                   #{i + 1}
                 </span>
-                <span className="text-sm font-semibold text-white/90">
+                <span className="text-sm font-semibold">
                   {getLocalizedText(card.text, language)}
                 </span>
               </div>

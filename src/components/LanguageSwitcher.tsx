@@ -38,22 +38,38 @@ export function LanguageSwitcher({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-1.5 rounded-full border border-white/12 bg-white/6 px-3 py-1.5 text-xs font-semibold text-white/90 transition hover:border-white/25 hover:bg-white/12 active:scale-95"
+        style={{
+          borderColor: 'var(--t-border)',
+          borderWidth: 'var(--t-border-width)',
+          backgroundColor: 'var(--t-surface-muted)',
+          color: 'var(--t-text)',
+        }}
+        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition hover:opacity-85 active:scale-95"
         aria-label="Select language"
       >
         <span className="text-sm leading-none">{current.flag}</span>
         <span>{current.shortLabel}</span>
-        {!compact && <Globe className="hidden h-3 w-3 text-white/50 sm:inline" />}
+        {!compact && <Globe className="hidden h-3 w-3 opacity-60 sm:inline" />}
         <ChevronDown
           className={cn(
-            'h-3 w-3 text-white/60 transition-transform duration-200',
+            'h-3 w-3 opacity-70 transition-transform duration-200',
             open && 'rotate-180'
           )}
         />
       </button>
 
       {open && (
-        <div className="animate-pop-in absolute right-0 mt-2 w-44 overflow-hidden rounded-2xl border border-white/12 bg-[#14172b]/95 p-1.5 shadow-2xl backdrop-blur-xl">
+        <div
+          style={{
+            borderColor: 'var(--t-border)',
+            borderWidth: 'var(--t-border-width)',
+            backgroundColor: 'var(--t-surface-elevated)',
+            color: 'var(--t-text)',
+            borderRadius: 'var(--t-radius-card)',
+            boxShadow: 'var(--t-shadow)',
+          }}
+          className="animate-pop-in absolute right-0 mt-2 w-44 overflow-hidden p-1.5 backdrop-blur-xl"
+        >
           {LANGUAGE_OPTIONS.map((opt) => {
             const active = opt.code === language;
             return (
@@ -64,18 +80,24 @@ export function LanguageSwitcher({
                   onChange(opt.code);
                   setOpen(false);
                 }}
-                className={cn(
-                  'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition',
+                style={
                   active
-                    ? 'bg-gradient-to-r from-violet-500/30 to-pink-500/25 font-semibold text-white'
-                    : 'text-white/75 hover:bg-white/8 hover:text-white'
+                    ? {
+                        backgroundColor: 'var(--t-accent-bg)',
+                        color: 'var(--t-accent-text)',
+                      }
+                    : { color: 'var(--t-text)' }
+                }
+                className={cn(
+                  'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition hover:opacity-85',
+                  active && 'font-semibold'
                 )}
               >
                 <span className="flex items-center gap-2.5">
                   <span className="text-base leading-none">{opt.flag}</span>
                   <span>{opt.nativeName}</span>
                 </span>
-                <span className="text-[11px] font-bold tracking-wider text-white/45">
+                <span className="text-[11px] font-bold tracking-wider opacity-60">
                   {opt.shortLabel}
                 </span>
               </button>

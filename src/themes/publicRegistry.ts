@@ -37,8 +37,8 @@ export const PUBLIC_THEMES: ThemeDefinition[] = [
       focusRing: 'rgba(139, 92, 246, 0.45)',
       fontDisplay: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontBody: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      rankColors: ['#10b981', '#14b8a6', '#e2e8f0', '#fb923c', '#f43f5e'],
-      rankTextColors: ['#ffffff', '#0f172a', '#1e293b', '#0f172a', '#ffffff'],
+      rankColors: ['#10b981', '#14b8a6', '#e2e8f0', '#fb923c', '#e11d48'],
+      rankTextColors: ['#042f2e', '#0f172a', '#1e293b', '#0f172a', '#ffffff'],
     },
   },
   {
