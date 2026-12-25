@@ -3,7 +3,6 @@
 import { useState, useRef } from 'react';
 import {
   CheckCircle2,
-  Download,
   FileJson,
   RotateCcw,
   Upload,
@@ -130,18 +129,6 @@ export function AdminImportModal({
       type: 'success',
       message: t(language, 'adminResetSuccess'),
     });
-  };
-
-  const handleExport = () => {
-    const blob = new Blob([JSON.stringify(currentDeck, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `first-or-worst-cards-${currentDeck.length}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   const fillExampleJson = () => {
@@ -357,15 +344,6 @@ export function AdminImportModal({
         {/* Action buttons */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/6 px-3 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/12"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t(language, 'adminExportBtn')}
-            </button>
-
             <button
               type="button"
               onClick={handleReset}
