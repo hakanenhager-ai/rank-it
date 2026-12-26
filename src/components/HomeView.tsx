@@ -6,6 +6,7 @@ import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { getDeckBreakdown } from '@/lib/deck';
+import { normalizeRoomCode } from '@/lib/gameEngine';
 import { Card, CategoryId, Language } from '@/types/game';
 import { ThemeDefinition } from '@/types/theme';
 import { CategoryPicker } from './CategoryPicker';
@@ -121,7 +122,7 @@ export function HomeView({
       focusNameField(joinNameRef);
       return;
     }
-    const cleanCode = roomCode.replace(/\D/g, '').slice(0, 4);
+    const cleanCode = normalizeRoomCode(roomCode);
     if (cleanCode.length !== 4) {
       setError(t(language, 'enterCodeError'));
       return;
@@ -315,12 +316,13 @@ export function HomeView({
               </label>
               <input
                 type="text"
-                inputMode="numeric"
                 autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
                 name="room-code-no-autofill"
                 maxLength={4}
                 value={roomCode}
-                onChange={(e) => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
                 placeholder={t(language, 'roomCodePlaceholder')}
                 style={{
                   borderColor: 'var(--t-border)',
@@ -329,7 +331,7 @@ export function HomeView({
                   backgroundColor: 'var(--t-surface-elevated)',
                   color: 'var(--t-text)',
                 }}
-                className="theme-font-display w-full px-4 py-3.5 text-center text-3xl font-black tracking-[0.4em] focus:outline-none"
+                className="theme-font-display w-full px-4 py-3.5 text-center text-3xl font-black uppercase tracking-[0.4em] focus:outline-none"
               />
             </div>
 

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@/hooks/useGameStore';
 import { useThemeManager } from '@/hooks/useThemeManager';
+import { normalizeRoomCode } from '@/lib/gameEngine';
 import { CategoryId } from '@/types/game';
 import { AdminImportModal } from './AdminImportModal';
 import { CustomCardsModal } from './CustomCardsModal';
@@ -32,7 +33,7 @@ export function GameApp() {
     const params = new URLSearchParams(window.location.search);
     const roomParam = params.get('room');
     if (roomParam) {
-      setInitialJoinCode(roomParam.replace(/\D/g, '').slice(0, 4));
+      setInitialJoinCode(normalizeRoomCode(roomParam));
     }
   }, []);
 

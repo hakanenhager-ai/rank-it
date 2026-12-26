@@ -7,8 +7,10 @@ import {
   confirmCardsInRound,
   createRoom,
   enterRevealPhase,
+  generateRoomCode,
   getStandings,
   lockProtagonistRanking,
+  normalizeRoomCode,
   startNewRound,
   submitPlayerGuess,
   swapCardInRound,
@@ -192,5 +194,17 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
     const base = room.updatedAt;
     expect(isRoomExpired(room, base + ROOM_TTL_MS - 1000)).toBe(false);
     expect(isRoomExpired(room, base + ROOM_TTL_MS + 1000)).toBe(true);
+  });
+
+  it('generates 4-char alphanumeric room codes (0-9, A-Z) and avoids existing codes', () => {
+    expect(normalizeRoomCode('a7k9')).toBe('A7K9');
+    expect(normalizeRoomCode('åäö-1b!2c')).toBe('1B2C');
+    const generated = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const code = generateRoomCode(Array.from(generated));
+      expect(code).toMatch(/^[A-Z0-9]{4}$/);
+      expect(generated.has(code)).toBe(false);
+      generated.add(code);
+    }
   });
 });

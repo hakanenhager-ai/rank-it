@@ -1,9 +1,65 @@
 import { GameRoom } from '@/types/game';
+import { normalizeRoomCode } from './gameEngine';
 import { migrateRoom } from './migration';
 import { gameStorage } from './storage';
 import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
 
 export const ROOM_TTL_MS = 48 * 60 * 60 * 1000; // 48 hours
+const RECENT_CODES_KEY = 'fow_v1_recent_codes';
+
+interface RecentCodeEntry {
+  code: string;
+  issuedAt: number;
+}
+
+function getRecentIssuedCodes(now = Date.now()): string[] {
+  if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
+    return [];
+  }
+  try {
+    const raw = window.localStorage.getItem(RECENT_CODES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as RecentCodeEntry[];
+    if (!Array.isArray(parsed)) return [];
+    const fresh = parsed.filter(
+      (entry) =>
+        entry &&
+        typeof entry.code === 'string' &&
+        typeof entry.issuedAt === 'number' &&
+        now - entry.issuedAt <= ROOM_TTL_MS
+    );
+    if (fresh.length !== parsed.length) {
+      window.localStorage.setItem(RECENT_CODES_KEY, JSON.stringify(fresh));
+    }
+    return fresh.map((e) => normalizeRoomCode(e.code));
+  } catch {
+    return [];
+  }
+}
+
+function recordIssuedCode(code: string, now = Date.now()): void {
+  if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
+    return;
+  }
+  try {
+    const clean = normalizeRoomCode(code);
+    if (!clean) return;
+    const raw = window.localStorage.getItem(RECENT_CODES_KEY);
+    const parsed = raw ? (JSON.parse(raw) as RecentCodeEntry[]) : [];
+    const fresh = (Array.isArray(parsed) ? parsed : []).filter(
+      (entry) =>
+        entry &&
+        typeof entry.code === 'string' &&
+        typeof entry.issuedAt === 'number' &&
+        now - entry.issuedAt <= ROOM_TTL_MS &&
+        normalizeRoomCode(entry.code) !== clean
+    );
+    fresh.push({ code: clean, issuedAt: now });
+    window.localStorage.setItem(RECENT_CODES_KEY, JSON.stringify(fresh));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function isRoomExpired(room: GameRoom, now = Date.now()): boolean {
   const lastActive = room.updatedAt || room.createdAt || 0;
@@ -21,7 +77,8 @@ export const roomRepository = {
   },
 
   async fetchRoom(code: string): Promise<GameRoom | null> {
-    const cleanCode = code.trim();
+    const cleanCode = normalizeRoomCode(code);
+    if (cleanCode.length !== 4) return null;
     const supabase = getSupabaseClient();
 
     if (!supabase) {
@@ -66,6 +123,7 @@ export const roomRepository = {
     const stamped: GameRoom = { ...room, updatedAt: Date.now() };
     // Always keep local cache updated for instant local tab sync
     gameStorage.saveRoom(stamped);
+    recordIssuedCode(stamped.code, stamped.updatedAt);
 
     const supabase = getSupabaseClient();
     if (!supabase) return;
@@ -106,17 +164,22 @@ export const roomRepository = {
   async listKnownRoomCodes(): Promise<string[]> {
     await this.pruneExpiredRooms();
     const localCodes = gameStorage.listRoomCodes();
+    const recentCodes = getRecentIssuedCodes();
     const supabase = getSupabaseClient();
-    if (!supabase) return localCodes;
+    if (!supabase) return Array.from(new Set([...localCodes, ...recentCodes]));
 
+    const cutoffIso = new Date(Date.now() - ROOM_TTL_MS).toISOString();
     const { data, error } = await supabase
       .from('rooms')
       .select('code')
+      .gte('updated_at', cutoffIso)
       .order('updated_at', { ascending: false })
-      .limit(50);
+      .limit(1000);
 
-    if (error || !data) return localCodes;
-    return Array.from(new Set([...localCodes, ...data.map((r) => String(r.code))]));
+    if (error || !data) return Array.from(new Set([...localCodes, ...recentCodes]));
+    return Array.from(
+      new Set([...localCodes, ...recentCodes, ...data.map((r) => normalizeRoomCode(String(r.code)))])
+    );
   },
 
   subscribeToRoom(code: string, onRoomUpdate: (room: GameRoom) => void): () => void {

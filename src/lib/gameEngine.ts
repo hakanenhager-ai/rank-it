@@ -44,13 +44,26 @@ export function generateId(prefix = 'p'): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}${Date.now().toString(36).slice(-4)}`;
 }
 
+export const ROOM_CODE_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+export function normalizeRoomCode(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+}
+
 export function generateRoomCode(existingCodes: string[] = []): string {
-  const existing = new Set(existingCodes);
-  for (let i = 0; i < 100; i++) {
-    const code = String(Math.floor(1000 + Math.random() * 9000));
+  const existing = new Set(existingCodes.map((c) => normalizeRoomCode(c)));
+  const randomCode = () => {
+    let out = '';
+    for (let j = 0; j < 4; j++) {
+      out += ROOM_CODE_ALPHABET[Math.floor(Math.random() * ROOM_CODE_ALPHABET.length)];
+    }
+    return out;
+  };
+  for (let i = 0; i < 200; i++) {
+    const code = randomCode();
     if (!existing.has(code)) return code;
   }
-  return String(Math.floor(1000 + (Date.now() % 9000)));
+  return randomCode();
 }
 
 export function createPlayer(
