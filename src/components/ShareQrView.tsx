@@ -191,7 +191,7 @@ export function ShareQrView({
           </p>
         </div>
 
-        {/* 2. Reveal Button */}
+        {/* 2. Reveal Button (muted while waiting, full primary CTA once allDone) */}
         <button
           type="button"
           onClick={() => {
@@ -201,14 +201,27 @@ export function ShareQrView({
               setConfirmRevealOpen(true);
             }
           }}
-          style={{
-            background: 'var(--t-primary-bg)',
-            color: 'var(--t-primary-text)',
-            borderColor: 'var(--t-primary-border)',
-            borderWidth: 'var(--t-border-width)',
-            borderRadius: 'var(--t-radius-card)',
-          }}
-          className="theme-font-display flex w-full items-center justify-center gap-2 px-6 py-3.5 text-base font-black shadow-xl transition hover:opacity-95 active:scale-[0.98]"
+          style={
+            allDone
+              ? {
+                  background: 'var(--t-primary-bg)',
+                  color: 'var(--t-primary-text)',
+                  borderColor: 'var(--t-primary-border)',
+                  borderWidth: 'var(--t-border-width)',
+                  borderRadius: 'var(--t-radius-card)',
+                }
+              : {
+                  background: 'var(--t-surface-muted)',
+                  color: 'var(--t-text-muted)',
+                  borderColor: 'var(--t-border)',
+                  borderWidth: 'var(--t-border-width)',
+                  borderRadius: 'var(--t-radius-card)',
+                }
+          }
+          className={cn(
+            'theme-font-display flex w-full items-center justify-center gap-2 px-6 py-3.5 text-base font-black transition active:scale-[0.98]',
+            allDone ? 'shadow-xl hover:opacity-95' : 'opacity-75 hover:opacity-90'
+          )}
         >
           <Sparkles className="h-5 w-5" />
           {t(language, 'revealNowBtn')}
