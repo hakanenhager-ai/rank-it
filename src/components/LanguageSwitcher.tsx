@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Globe } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { LANGUAGE_OPTIONS } from '@/i18n';
 import { Language } from '@/types/game';
 import { cn } from '@/lib/cn';
@@ -44,15 +44,14 @@ export function LanguageSwitcher({
           backgroundColor: 'var(--t-surface-muted)',
           color: 'var(--t-text)',
         }}
-        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition hover:opacity-85 active:scale-95"
-        aria-label="Select language"
+        className="flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition hover:opacity-85 active:scale-95"
+        aria-label={`Select language (${current.nativeName})`}
+        title={current.nativeName}
       >
-        <span className="text-sm leading-none">{current.flag}</span>
-        <span>{current.shortLabel}</span>
-        {!compact && <Globe className="hidden h-3 w-3 opacity-60 sm:inline" />}
+        <span className="text-base leading-none">{current.flag}</span>
         <ChevronDown
           className={cn(
-            'h-3 w-3 opacity-70 transition-transform duration-200',
+            'h-3 w-3 opacity-65 transition-transform duration-200',
             open && 'rotate-180'
           )}
         />
@@ -96,9 +95,6 @@ export function LanguageSwitcher({
                 <span className="flex items-center gap-2.5">
                   <span className="text-base leading-none">{opt.flag}</span>
                   <span>{opt.nativeName}</span>
-                </span>
-                <span className="text-[11px] font-bold tracking-wider opacity-60">
-                  {opt.shortLabel}
                 </span>
               </button>
             );
