@@ -357,7 +357,7 @@ export function ShareQrView({
       {/* Confirmation Modal if not all players have guessed yet */}
       {confirmRevealOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-md sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 p-3 pt-10 backdrop-blur-md sm:items-center sm:p-4"
           onClick={() => setConfirmRevealOpen(false)}
         >
           <div
@@ -368,7 +368,7 @@ export function ShareQrView({
               borderRadius: 'var(--t-radius)',
               color: 'var(--t-text)',
             }}
-            className="animate-pop-in relative w-full max-w-md p-6 text-center shadow-2xl"
+            className="glass-panel animate-pop-in relative w-full max-w-md p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
