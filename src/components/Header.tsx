@@ -61,19 +61,19 @@ export function Header({
         {/* Brand */}
         <div className="flex min-w-0 items-center gap-2.5">
           {hasBrandLogo ? (
-            <div className="flex items-center gap-3 bg-white py-0.5 pr-2">
+            <div className="flex flex-col items-start gap-0.5 bg-white py-0.5 pr-2">
               {/* Unmodified logo on white background with clear space */}
               <img
                 src={theme.brandLogoUrl}
                 alt={theme.brandLogoAlt || 'Brand'}
-                className="h-8 w-auto object-contain"
+                className="h-6 w-auto object-contain sm:h-7"
               />
               {roomCode && (
                 <span
                   style={{ color: 'var(--t-text-muted)' }}
-                  className="text-xs font-bold tracking-wider"
+                  className="text-[10px] font-bold leading-none tracking-wider"
                 >
-                  {t(language, 'roomLabel')} {roomCode}
+                  {t(language, 'roomLabel')} #{roomCode}
                 </span>
               )}
             </div>
