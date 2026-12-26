@@ -165,6 +165,7 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
     cardIds: drawnIds,
     usedCardIdsInRound: [...drawnIds],
     swapsRemaining: MAX_SWAPS_PER_ROUND,
+    cardsConfirmed: false,
     protagonistRanking: null,
     guesses: {},
     revealedSlots: [],
@@ -190,6 +191,7 @@ export function swapCardInRound(
   targetCategory: CategoryId | 'random' = 'random'
 ): GameRoom {
   if (!room.round || room.phase !== 'protagonist_ranking') return room;
+  if (room.round.cardsConfirmed) return room;
   if (room.round.swapsRemaining <= 0) return room;
   if (slotIndex < 0 || slotIndex >= room.round.cardIds.length) return room;
 
@@ -230,6 +232,20 @@ export function swapCardInRound(
   };
 }
 
+export function confirmCardsInRound(room: GameRoom): GameRoom {
+  if (!room.round || room.phase !== 'protagonist_ranking') return room;
+  if (room.round.cardsConfirmed) return room;
+
+  return {
+    ...room,
+    round: {
+      ...room.round,
+      cardsConfirmed: true,
+    },
+    updatedAt: Date.now(),
+  };
+}
+
 export function lockProtagonistRanking(room: GameRoom, ranking: string[]): GameRoom {
   if (!room.round || room.phase !== 'protagonist_ranking') return room;
   if (ranking.length !== CARDS_PER_ROUND) return room;
@@ -239,6 +255,7 @@ export function lockProtagonistRanking(room: GameRoom, ranking: string[]): GameR
     phase: 'waiting_for_guesses',
     round: {
       ...room.round,
+      cardsConfirmed: true,
       cardIds: [...ranking], // keep reference order
       protagonistRanking: [...ranking],
     },
@@ -247,7 +264,10 @@ export function lockProtagonistRanking(room: GameRoom, ranking: string[]): GameR
 }
 
 export function submitPlayerGuess(room: GameRoom, playerId: string, ranking: string[]): GameRoom {
-  if (!room.round || room.phase !== 'waiting_for_guesses') return room;
+  const canGuessNow =
+    room.phase === 'waiting_for_guesses' ||
+    (room.phase === 'protagonist_ranking' && Boolean(room.round?.cardsConfirmed));
+  if (!room.round || !canGuessNow) return room;
   if (playerId === room.round.protagonistId) return room;
   if (ranking.length !== CARDS_PER_ROUND) return room;
 

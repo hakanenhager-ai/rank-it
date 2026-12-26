@@ -89,6 +89,7 @@ export interface GameRound {
   cardIds: string[]; // current 5 active card IDs
   usedCardIdsInRound: string[]; // prevents re-drawing swapped cards in same round
   swapsRemaining: number; // max 2 swaps per round
+  cardsConfirmed?: boolean; // true once protagonist confirms the 5 cards & starts ranking
   protagonistRanking: string[] | null; // locked ranking of 5 card IDs
   guesses: Record<string, RoundGuess>; // keyed by playerId
   revealedSlots: number[]; // indices 0..4 flipped face-up during reveal

@@ -4,12 +4,14 @@ import { DEFAULT_CARDS } from '@/lib/deck';
 import {
   addPlayerToRoom,
   canNameWinner,
+  confirmCardsInRound,
   createRoom,
   enterRevealPhase,
   getStandings,
   lockProtagonistRanking,
   startNewRound,
   submitPlayerGuess,
+  swapCardInRound,
 } from '@/lib/gameEngine';
 import { SUPPORTED_LANGUAGES } from '@/types/game';
 
@@ -147,5 +149,35 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
       expect(t(lang, 'rulesTeamTipText').length).toBeGreaterThan(0);
       expect(t(lang, 'yourName')).toMatch(/team|lag|equipo|équipe/i);
     }
+  });
+
+  it('keeps cards secret until confirmed, blocks swaps after confirm, and allows simultaneous guessing', () => {
+    const { room: base } = createRoom({
+      hostName: 'Host',
+      selectedCategories: ['food-drink'],
+      unlockedByHost: [],
+      existingCodes: [],
+    });
+    let room = addPlayerToRoom(base, 'Alice').room;
+    const alice = room.players[1];
+    room = startNewRound(room, DEFAULT_CARDS);
+
+    expect(room.round!.cardsConfirmed).toBe(false);
+
+    // Swap works before confirmation
+    const swapped = swapCardInRound(room, DEFAULT_CARDS, 0, 'random');
+    expect(swapped.round!.swapsRemaining).toBe(1);
+
+    // Guess is ignored before confirmation
+    const prematureGuess = submitPlayerGuess(swapped, alice.id, swapped.round!.cardIds);
+    expect(prematureGuess.round!.guesses[alice.id]).toBeUndefined();
+
+    // Confirm cards -> swaps blocked, simultaneous guessing enabled
+    const confirmed = confirmCardsInRound(swapped);
+    expect(confirmed.round!.cardsConfirmed).toBe(true);
+    expect(swapCardInRound(confirmed, DEFAULT_CARDS, 1, 'random').round!.swapsRemaining).toBe(1);
+
+    const simultaneousGuess = submitPlayerGuess(confirmed, alice.id, confirmed.round!.cardIds);
+    expect(simultaneousGuess.round!.guesses[alice.id]).toBeDefined();
   });
 });

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getActiveDeck, shuffle } from '@/lib/deck';
 import {
   addPlayerToRoom,
+  confirmCardsInRound,
   createRoom,
   enterRevealPhase,
   lockProtagonistRanking,
@@ -39,6 +40,7 @@ export interface GameStoreState {
   switchActivePlayer: (playerId: string) => void;
   startRound: () => Promise<void>;
   swapCard: (slotIndex: number, targetCategory?: CategoryId | 'random') => Promise<void>;
+  confirmCards: () => Promise<void>;
   lockRanking: (ranking: string[]) => Promise<void>;
   submitGuess: (ranking: string[]) => Promise<void>;
   submitRandomGuessForActivePlayer: () => Promise<void>;
@@ -353,6 +355,14 @@ export function useGameStore(): GameStoreState {
     await roomRepository.saveRoom(updated);
   }, [room, activePlayerId]);
 
+  const confirmCards = useCallback(async () => {
+    if (!room) return;
+    const latest = (await roomRepository.fetchRoom(room.code)) ?? room;
+    const updated = confirmCardsInRound(latest);
+    setRoom(updated);
+    await roomRepository.saveRoom(updated);
+  }, [room]);
+
   const startReveal = useCallback(async () => {
     if (!room) return;
     const latest = (await roomRepository.fetchRoom(room.code)) ?? room;
@@ -401,6 +411,7 @@ export function useGameStore(): GameStoreState {
     switchActivePlayer,
     startRound,
     swapCard,
+    confirmCards,
     lockRanking,
     submitGuess,
     submitRandomGuessForActivePlayer,

@@ -111,7 +111,8 @@ export function GameApp() {
 
   const canAutoGuess =
     Boolean(room) &&
-    room?.phase === 'waiting_for_guesses' &&
+    (room?.phase === 'waiting_for_guesses' ||
+      (room?.phase === 'protagonist_ranking' && Boolean(room?.round?.cardsConfirmed))) &&
     Boolean(activePlayerId) &&
     !isProtagonist &&
     !room?.round?.guesses[activePlayerId ?? ''];
@@ -167,17 +168,29 @@ export function GameApp() {
             onRequestUnlock={(catId) => setUnlockModalCat(catId)}
           />
         ) : room.phase === 'protagonist_ranking' ? (
-          <ProtagonistView
-            room={room}
-            activePlayerId={activePlayerId}
-            deck={store.deck}
-            language={language}
-            theme={themeMgr.activeTheme}
-            localOrder={protagonistOrder}
-            onChangeOrder={setProtagonistOrder}
-            onSwapCard={handleSwapCard}
-            onLockRanking={store.lockRanking}
-          />
+          !isProtagonist && room.round?.cardsConfirmed ? (
+            <GuesserView
+              room={room}
+              activePlayerId={activePlayerId}
+              deck={store.deck}
+              language={language}
+              theme={themeMgr.activeTheme}
+              onSubmitGuess={store.submitGuess}
+            />
+          ) : (
+            <ProtagonistView
+              room={room}
+              activePlayerId={activePlayerId}
+              deck={store.deck}
+              language={language}
+              theme={themeMgr.activeTheme}
+              localOrder={protagonistOrder}
+              onChangeOrder={setProtagonistOrder}
+              onSwapCard={handleSwapCard}
+              onConfirmCards={store.confirmCards}
+              onLockRanking={store.lockRanking}
+            />
+          )
         ) : room.phase === 'waiting_for_guesses' ? (
           isProtagonist ? (
             <ShareQrView
