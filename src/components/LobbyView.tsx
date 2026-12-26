@@ -143,10 +143,8 @@ export function LobbyView({
                 return (
                   <span
                     key={catId}
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold',
-                      cat.badgeClass
-                    )}
+                    style={{ '--cat-accent': cat.accent } as React.CSSProperties}
+                    className="cat-badge inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
                   >
                     <CategoryIcon name={cat.iconName} className="h-3 w-3" />
                     {getLocalizedText(cat.label, language)}

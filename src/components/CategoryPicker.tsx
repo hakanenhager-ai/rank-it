@@ -124,14 +124,19 @@ export function CategoryPicker({
             >
               {/* Icon circle */}
               <div
-                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10"
-                style={{
-                  borderColor: 'var(--t-border)',
-                  backgroundColor: monochromeTheme
-                    ? 'var(--t-surface)'
-                    : cat.accentSoft,
-                  color: monochromeTheme ? 'var(--t-text)' : cat.accent,
-                }}
+                className={cn(
+                  'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10',
+                  !monochromeTheme && 'cat-icon-box'
+                )}
+                style={
+                  monochromeTheme
+                    ? {
+                        borderColor: 'var(--t-border)',
+                        backgroundColor: 'var(--t-surface)',
+                        color: 'var(--t-text)',
+                      }
+                    : ({ '--cat-accent': cat.accent } as React.CSSProperties)
+                }
               >
                 <CategoryIcon name={cat.iconName} className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>

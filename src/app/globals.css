@@ -323,8 +323,35 @@ html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([da
 }
 
 html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([data-theme="departure-board"])
-  .glass-panel
+  :is(main, .glass-panel)
   ::placeholder {
   color: var(--t-text-muted);
   opacity: 0.75;
+}
+
+/* Theme-aware category badges: preserve each category's own hue with strong contrast */
+.cat-badge {
+  background-color: color-mix(in srgb, var(--cat-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--cat-accent) 50%, transparent);
+  color: color-mix(in srgb, var(--cat-accent) 78%, #ffffff);
+}
+
+html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([data-theme="departure-board"])
+  .cat-badge {
+  background-color: color-mix(in srgb, var(--cat-accent) 16%, var(--t-surface));
+  border-color: color-mix(in srgb, var(--cat-accent) 48%, transparent);
+  color: color-mix(in srgb, var(--cat-accent) 56%, #000000);
+}
+
+.cat-icon-box {
+  background-color: color-mix(in srgb, var(--cat-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--cat-accent) 42%, transparent);
+  color: var(--cat-accent);
+}
+
+html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([data-theme="departure-board"])
+  .cat-icon-box {
+  background-color: color-mix(in srgb, var(--cat-accent) 16%, var(--t-surface));
+  border-color: color-mix(in srgb, var(--cat-accent) 45%, transparent);
+  color: color-mix(in srgb, var(--cat-accent) 60%, #000000);
 }
