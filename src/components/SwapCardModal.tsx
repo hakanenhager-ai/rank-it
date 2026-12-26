@@ -37,7 +37,7 @@ export function SwapCardModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-2 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 p-3 pt-10 backdrop-blur-md sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -92,14 +92,14 @@ export function SwapCardModal({
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/50">
             {t(language, 'swapChooseCategory')}
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {availableCategories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => onSelect(cat.id)}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-3 text-left transition hover:border-white/30 hover:bg-white/12 active:scale-[0.97]'
+                  'flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] px-3 py-2.5 text-left transition hover:border-white/30 hover:bg-white/12 active:scale-[0.97]'
                 )}
               >
                 <div
@@ -108,7 +108,7 @@ export function SwapCardModal({
                 >
                   <CategoryIcon name={cat.iconName} className="h-4 w-4" />
                 </div>
-                <span className="truncate font-[family-name:var(--font-display)] text-xs font-bold text-white">
+                <span className="font-[family-name:var(--font-display)] text-xs font-bold text-white sm:text-sm">
                   {getLocalizedText(cat.label, language)}
                 </span>
               </button>
