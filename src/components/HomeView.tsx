@@ -316,6 +316,8 @@ export function HomeView({
               <input
                 type="text"
                 inputMode="numeric"
+                autoComplete="off"
+                name="room-code-no-autofill"
                 maxLength={4}
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, 4))}

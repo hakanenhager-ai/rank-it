@@ -247,6 +247,9 @@ export function useGameStore(): GameStoreState {
     gameStorage.saveActiveSession(null);
     setRoom(null);
     setActivePlayerId(null);
+    if (typeof window !== 'undefined' && window.location.search.includes('room=')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
   }, []);
 
   const updateRoomCategories = useCallback(

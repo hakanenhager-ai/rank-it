@@ -13,6 +13,7 @@ import {
   submitPlayerGuess,
   swapCardInRound,
 } from '@/lib/gameEngine';
+import { isRoomExpired, ROOM_TTL_MS } from '@/lib/roomRepository';
 import { SUPPORTED_LANGUAGES } from '@/types/game';
 
 function setupRound(playerNames: string[]) {
@@ -179,5 +180,17 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
 
     const simultaneousGuess = submitPlayerGuess(confirmed, alice.id, confirmed.round!.cardIds);
     expect(simultaneousGuess.round!.guesses[alice.id]).toBeDefined();
+  });
+
+  it('marks rooms expired after 48 hours of inactivity', () => {
+    const { room } = createRoom({
+      hostName: 'Host',
+      selectedCategories: ['food-drink'],
+      unlockedByHost: [],
+      existingCodes: [],
+    });
+    const base = room.updatedAt;
+    expect(isRoomExpired(room, base + ROOM_TTL_MS - 1000)).toBe(false);
+    expect(isRoomExpired(room, base + ROOM_TTL_MS + 1000)).toBe(true);
   });
 });

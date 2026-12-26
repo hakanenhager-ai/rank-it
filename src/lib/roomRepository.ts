@@ -3,6 +3,13 @@ import { migrateRoom } from './migration';
 import { gameStorage } from './storage';
 import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
 
+export const ROOM_TTL_MS = 48 * 60 * 60 * 1000; // 48 hours
+
+export function isRoomExpired(room: GameRoom, now = Date.now()): boolean {
+  const lastActive = room.updatedAt || room.createdAt || 0;
+  return lastActive > 0 && now - lastActive > ROOM_TTL_MS;
+}
+
 /**
  * Unified async room repository:
  * - Uses Supabase + Realtime when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are set.
@@ -18,7 +25,12 @@ export const roomRepository = {
     const supabase = getSupabaseClient();
 
     if (!supabase) {
-      return gameStorage.getRoom(cleanCode);
+      const local = gameStorage.getRoom(cleanCode);
+      if (local && isRoomExpired(local)) {
+        gameStorage.deleteRoom(cleanCode);
+        return null;
+      }
+      return local;
     }
 
     const { data, error } = await supabase
@@ -29,11 +41,21 @@ export const roomRepository = {
 
     if (error) {
       console.error('Supabase fetchRoom error:', error.message);
-      return gameStorage.getRoom(cleanCode);
+      const local = gameStorage.getRoom(cleanCode);
+      if (local && isRoomExpired(local)) {
+        gameStorage.deleteRoom(cleanCode);
+        return null;
+      }
+      return local;
     }
 
     const rawRoom = (data?.data as GameRoom | undefined) ?? null;
     const room = rawRoom ? migrateRoom(rawRoom) : null;
+    if (room && isRoomExpired(room)) {
+      gameStorage.deleteRoom(cleanCode);
+      await supabase.from('rooms').delete().eq('code', cleanCode);
+      return null;
+    }
     if (room) {
       gameStorage.saveRoom(room);
     }
@@ -62,7 +84,27 @@ export const roomRepository = {
     }
   },
 
+  async pruneExpiredRooms(): Promise<void> {
+    const now = Date.now();
+    for (const code of gameStorage.listRoomCodes()) {
+      const local = gameStorage.getRoom(code);
+      if (local && isRoomExpired(local, now)) {
+        gameStorage.deleteRoom(code);
+      }
+    }
+
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    const cutoffIso = new Date(now - ROOM_TTL_MS).toISOString();
+    const { error } = await supabase.from('rooms').delete().lt('updated_at', cutoffIso);
+    if (error) {
+      console.error('Supabase pruneExpiredRooms error:', error.message);
+    }
+  },
+
   async listKnownRoomCodes(): Promise<string[]> {
+    await this.pruneExpiredRooms();
     const localCodes = gameStorage.listRoomCodes();
     const supabase = getSupabaseClient();
     if (!supabase) return localCodes;
