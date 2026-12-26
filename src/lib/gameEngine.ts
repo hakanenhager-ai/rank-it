@@ -256,7 +256,6 @@ export function lockProtagonistRanking(room: GameRoom, ranking: string[]): GameR
     round: {
       ...room.round,
       cardsConfirmed: true,
-      cardIds: [...ranking], // keep reference order
       protagonistRanking: [...ranking],
     },
     updatedAt: Date.now(),

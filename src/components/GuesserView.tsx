@@ -37,7 +37,13 @@ export function GuesserView({
     return map;
   }, [deck]);
 
-  // Keep a shuffled local order per (roundNumber, activePlayerId) so guessers don't see protagonist's answer order!
+  // Keep a shuffled local order per (roundNumber, activePlayerId, sorted card set)
+  // so locking the protagonist's ranking never resets or reshuffles the guesser's in-progress order!
+  const cardSetKey = useMemo(
+    () => [...round.cardIds].sort().join(','),
+    [round.cardIds]
+  );
+
   const [guessOrder, setGuessOrder] = useState<string[]>(() =>
     shuffle(round.cardIds)
   );
@@ -45,7 +51,7 @@ export function GuesserView({
   useEffect(() => {
     setGuessOrder(shuffle(round.cardIds));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round.roundNumber, activePlayerId, round.cardIds.join(',')]);
+  }, [round.roundNumber, activePlayerId, cardSetKey]);
 
   const orderedCards = useMemo(() => {
     const source = existingGuess ? existingGuess.ranking : guessOrder;
