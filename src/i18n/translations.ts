@@ -134,6 +134,7 @@ const en = {
   // Simulator Bar
   simBarTitle: 'Local Test Controls',
   simAddPlayer: 'Simulate New Player',
+  removePlayerLabel: 'Remove player',
   simPlayerNamePlaceholder: 'Friend name (optional)',
   simSwitchView: 'Viewing as',
   simHint: 'Synced across browser tabs via localStorage.',
@@ -341,6 +342,7 @@ const sv: Record<TranslationKey, string> = {
   // Simulator Bar
   simBarTitle: 'Lokalt testläge',
   simAddPlayer: 'Simulera ny spelare',
+  removePlayerLabel: 'Ta bort spelare',
   simPlayerNamePlaceholder: 'Namn (valfritt)',
   simSwitchView: 'Visar vy för',
   simHint: 'Synkas live mellan flikar via localStorage.',
@@ -539,6 +541,7 @@ const fr: Record<TranslationKey, string> = {
 
   simBarTitle: 'Contrôles de test local',
   simAddPlayer: 'Simuler un joueur',
+  removePlayerLabel: 'Retirer le joueur',
   simPlayerNamePlaceholder: 'Prénom (optionnel)',
   simSwitchView: 'Vue active',
   simHint: 'Synchronisé entre onglets via localStorage.',
@@ -735,6 +738,7 @@ const de: Record<TranslationKey, string> = {
 
   simBarTitle: 'Lokaler Testmodus',
   simAddPlayer: 'Spieler simulieren',
+  removePlayerLabel: 'Spieler entfernen',
   simPlayerNamePlaceholder: 'Name (optional)',
   simSwitchView: 'Ansicht für',
   simHint: 'Live-Sync zwischen Tabs via localStorage.',
@@ -931,6 +935,7 @@ const es: Record<TranslationKey, string> = {
 
   simBarTitle: 'Pruebas locales',
   simAddPlayer: 'Simular jugador',
+  removePlayerLabel: 'Eliminar jugador',
   simPlayerNamePlaceholder: 'Nombre (opcional)',
   simSwitchView: 'Viendo como',
   simHint: 'Sincronizado entre pestañas vía localStorage.',

@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Sparkles,
   UserPlus,
+  X,
 } from 'lucide-react';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -19,19 +20,24 @@ import { GameRoom, Language } from '@/types/game';
 
 interface ShareQrViewProps {
   room: GameRoom;
+  activePlayerId: string;
   language: Language;
   onRevealNow: () => void;
   onSimulatePlayer: () => void;
   onSwitchToPlayer: (playerId: string) => void;
+  onRemovePlayer: (playerId: string) => void;
 }
 
 export function ShareQrView({
   room,
+  activePlayerId,
   language,
   onRevealNow,
   onSimulatePlayer,
   onSwitchToPlayer,
+  onRemovePlayer,
 }: ShareQrViewProps) {
+  const isHost = room.hostId === activePlayerId;
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
   const [confirmRevealOpen, setConfirmRevealOpen] = useState(false);
   const round = room.round;
@@ -120,17 +126,24 @@ export function ShareQrView({
               const hasGuessed = Boolean(round.guesses[p.id]);
 
               return (
-                <button
+                <div
                   key={p.id}
-                  type="button"
                   onClick={() => onSwitchToPlayer(p.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSwitchToPlayer(p.id);
+                    }
+                  }}
                   style={{
                     borderColor: 'var(--t-border)',
                     backgroundColor: 'var(--t-surface-muted)',
                     color: 'var(--t-text)',
                   }}
                   className={cn(
-                    'flex items-center justify-between gap-2 rounded-2xl border p-2.5 text-left transition hover:opacity-90',
+                    'flex cursor-pointer items-center justify-between gap-2 rounded-2xl border p-2.5 text-left transition hover:opacity-90',
                     hasGuessed && !isProt && 'ring-1 ring-emerald-500/40',
                     isProt && 'ring-1 ring-amber-500/40'
                   )}
@@ -145,41 +158,63 @@ export function ShareQrView({
                     </span>
                   </div>
 
-                  {isProt ? (
-                    <span
-                      style={{
-                        backgroundColor: 'var(--t-accent-bg)',
-                        color: 'var(--t-accent-text)',
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
-                    >
-                      <Crown className="h-2.5 w-2.5" />
-                      {t(language, 'protagonistStatus')}
-                    </span>
-                  ) : hasGuessed ? (
-                    <span
-                      style={{
-                        backgroundColor: 'var(--t-accent-bg)',
-                        color: 'var(--t-accent-text)',
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
-                    >
-                      <CheckCircle2 className="h-2.5 w-2.5" />
-                      {t(language, 'guessedStatus')}
-                    </span>
-                  ) : (
-                    <span
-                      style={{
-                        backgroundColor: 'var(--t-surface)',
-                        color: 'var(--t-text-muted)',
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                    >
-                      <Clock className="h-2.5 w-2.5 animate-pulse" />
-                      {t(language, 'thinkingStatus')}
-                    </span>
-                  )}
-                </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {isProt ? (
+                      <span
+                        style={{
+                          backgroundColor: 'var(--t-accent-bg)',
+                          color: 'var(--t-accent-text)',
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                      >
+                        <Crown className="h-2.5 w-2.5" />
+                        {t(language, 'protagonistStatus')}
+                      </span>
+                    ) : hasGuessed ? (
+                      <span
+                        style={{
+                          backgroundColor: 'var(--t-accent-bg)',
+                          color: 'var(--t-accent-text)',
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                      >
+                        <CheckCircle2 className="h-2.5 w-2.5" />
+                        {t(language, 'guessedStatus')}
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          backgroundColor: 'var(--t-surface)',
+                          color: 'var(--t-text-muted)',
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                      >
+                        <Clock className="h-2.5 w-2.5 animate-pulse" />
+                        {t(language, 'thinkingStatus')}
+                      </span>
+                    )}
+
+                    {isHost && !p.isHost && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemovePlayer(p.id);
+                        }}
+                        style={{
+                          borderColor: 'var(--t-border)',
+                          backgroundColor: 'var(--t-surface)',
+                          color: 'var(--t-text-muted)',
+                        }}
+                        className="flex h-6 w-6 items-center justify-center rounded-full border transition hover:text-red-500 active:scale-90"
+                        aria-label={t(language, 'removePlayerLabel')}
+                        title={t(language, 'removePlayerLabel')}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               );
             })}
           </div>

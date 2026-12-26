@@ -10,6 +10,7 @@ import {
   QrCode,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import { getCategoryById } from '@/data/categories';
 import { getLocalizedText, t } from '@/i18n';
@@ -23,6 +24,7 @@ interface LobbyViewProps {
   language: Language;
   onStartRound: () => void;
   onSimulatePlayer: () => void;
+  onRemovePlayer: (playerId: string) => void;
   onRequestUnlock: (catId: CategoryId) => void;
 }
 
@@ -32,6 +34,7 @@ export function LobbyView({
   language,
   onStartRound,
   onSimulatePlayer,
+  onRemovePlayer,
 }: LobbyViewProps) {
   const [showQr, setShowQr] = useState(true);
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
@@ -194,7 +197,7 @@ export function LobbyView({
                     >
                       {p.avatarEmoji}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-[family-name:var(--font-display)] text-xs font-bold text-white sm:text-sm">
                         {p.name}
                       </p>
@@ -213,6 +216,22 @@ export function LobbyView({
                         )}
                       </div>
                     </div>
+                    {isHost && !p.isHost && (
+                      <button
+                        type="button"
+                        onClick={() => onRemovePlayer(p.id)}
+                        style={{
+                          borderColor: 'var(--t-border)',
+                          backgroundColor: 'var(--t-surface)',
+                          color: 'var(--t-text-muted)',
+                        }}
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition hover:text-red-500 active:scale-90"
+                        aria-label={t(language, 'removePlayerLabel')}
+                        title={t(language, 'removePlayerLabel')}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 );
               })}

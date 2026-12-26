@@ -11,6 +11,7 @@ import {
   getStandings,
   lockProtagonistRanking,
   normalizeRoomCode,
+  removePlayerFromRoom,
   startNewRound,
   submitPlayerGuess,
   swapCardInRound,
@@ -206,5 +207,25 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
       expect(generated.has(code)).toBe(false);
       generated.add(code);
     }
+  });
+
+  it('allows host to remove non-host players and protects host', () => {
+    const { room: base } = createRoom({
+      hostName: 'Host',
+      selectedCategories: ['food-drink'],
+      unlockedByHost: [],
+      existingCodes: [],
+    });
+    const withAlice = addPlayerToRoom(base, 'Alice').room;
+    const withBob = addPlayerToRoom(withAlice, 'Bob').room;
+    const [host, alice, bob] = withBob.players;
+
+    // Host cannot be removed
+    expect(removePlayerFromRoom(withBob, host.id).players).toHaveLength(3);
+
+    // Non-host player is removed cleanly
+    const afterKick = removePlayerFromRoom(withBob, bob.id);
+    expect(afterKick.players.map((p) => p.id)).toEqual([host.id, alice.id]);
+    expect(afterKick.protagonistOrder).toEqual([host.id, alice.id]);
   });
 });

@@ -166,6 +166,7 @@ export function GameApp() {
             language={language}
             onStartRound={store.startRound}
             onSimulatePlayer={() => store.simulateNewPlayer()}
+            onRemovePlayer={store.removePlayer}
             onRequestUnlock={(catId) => setUnlockModalCat(catId)}
           />
         ) : room.phase === 'protagonist_ranking' ? (
@@ -196,10 +197,12 @@ export function GameApp() {
           isProtagonist ? (
             <ShareQrView
               room={room}
+              activePlayerId={activePlayerId}
               language={language}
               onRevealNow={store.startReveal}
               onSimulatePlayer={() => store.simulateNewPlayer()}
               onSwitchToPlayer={store.switchActivePlayer}
+              onRemovePlayer={store.removePlayer}
             />
           ) : (
             <GuesserView

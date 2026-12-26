@@ -148,6 +148,61 @@ export function addPlayerToRoom(
   return { room: nextRoom, player };
 }
 
+export function removePlayerFromRoom(
+  room: GameRoom,
+  targetPlayerId: string
+): GameRoom {
+  if (targetPlayerId === room.hostId) return room;
+  if (!room.players.some((p) => p.id === targetPlayerId)) return room;
+
+  const nextPlayers = room.players.filter((p) => p.id !== targetPlayerId);
+  const nextOrder = room.protagonistOrder.filter((id) => id !== targetPlayerId);
+  const safeOrder = nextOrder.length > 0 ? nextOrder : nextPlayers.map((p) => p.id);
+  const nextProtIdx =
+    safeOrder.length > 0 ? room.currentProtagonistIndex % safeOrder.length : 0;
+
+  if (!room.round) {
+    return {
+      ...room,
+      players: nextPlayers,
+      protagonistOrder: safeOrder,
+      currentProtagonistIndex: nextProtIdx,
+      updatedAt: Date.now(),
+    };
+  }
+
+  // If the removed player was the active protagonist, reset cleanly to lobby
+  if (room.round.protagonistId === targetPlayerId) {
+    return {
+      ...room,
+      players: nextPlayers,
+      protagonistOrder: safeOrder,
+      currentProtagonistIndex: nextProtIdx,
+      phase: 'lobby',
+      round: null,
+      updatedAt: Date.now(),
+    };
+  }
+
+  const nextGuesses = { ...room.round.guesses };
+  delete nextGuesses[targetPlayerId];
+  const nextScoreDetails = { ...room.round.scoreDetails };
+  delete nextScoreDetails[targetPlayerId];
+
+  return {
+    ...room,
+    players: nextPlayers,
+    protagonistOrder: safeOrder,
+    currentProtagonistIndex: nextProtIdx,
+    round: {
+      ...room.round,
+      guesses: nextGuesses,
+      scoreDetails: nextScoreDetails,
+    },
+    updatedAt: Date.now(),
+  };
+}
+
 export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
   const order = room.protagonistOrder.filter((id) => room.players.some((p) => p.id === id));
   const safeOrder = order.length > 0 ? order : room.players.map((p) => p.id);

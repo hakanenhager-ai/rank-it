@@ -9,6 +9,7 @@ import {
   enterRevealPhase,
   lockProtagonistRanking,
   pickSimulatedName,
+  removePlayerFromRoom,
   revealAllSlots,
   revealSlot,
   startNewRound,
@@ -37,6 +38,7 @@ export interface GameStoreState {
   updateRoomCategories: (categories: CategoryId[]) => Promise<void>;
   updateRoomTheme: (themeId: string) => Promise<void>;
   simulateNewPlayer: (customName?: string) => Promise<void>;
+  removePlayer: (targetPlayerId: string) => Promise<void>;
   switchActivePlayer: (playerId: string) => void;
   startRound: () => Promise<void>;
   swapCard: (slotIndex: number, targetCategory?: CategoryId | 'random') => Promise<void>;
@@ -252,6 +254,13 @@ export function useGameStore(): GameStoreState {
     }
   }, []);
 
+  // If the active player was removed from the room by the host, return cleanly to home
+  useEffect(() => {
+    if (ready && room && activePlayerId && !room.players.some((p) => p.id === activePlayerId)) {
+      leaveRoom();
+    }
+  }, [ready, room, activePlayerId, leaveRoom]);
+
   const updateRoomCategories = useCallback(
     async (categories: CategoryId[]) => {
       if (!room || categories.length === 0) return;
@@ -303,6 +312,17 @@ export function useGameStore(): GameStoreState {
       gameStorage.saveActiveSession({ roomCode: room.code, playerId });
     },
     [room]
+  );
+
+  const removePlayer = useCallback(
+    async (targetPlayerId: string) => {
+      if (!room || !activePlayerId || room.hostId !== activePlayerId) return;
+      const latest = (await roomRepository.fetchRoom(room.code)) ?? room;
+      const updated = removePlayerFromRoom(latest, targetPlayerId);
+      setRoom(updated);
+      await roomRepository.saveRoom(updated);
+    },
+    [room, activePlayerId]
   );
 
   const startRound = useCallback(async () => {
@@ -411,6 +431,7 @@ export function useGameStore(): GameStoreState {
     updateRoomCategories,
     updateRoomTheme,
     simulateNewPlayer,
+    removePlayer,
     switchActivePlayer,
     startRound,
     swapCard,
