@@ -261,6 +261,7 @@ export function ProtagonistView({
       <SwapCardModal
         open={swapSlotIndex !== null}
         language={language}
+        selectedCategories={room.selectedCategories}
         unlockedByHost={room.unlockedByHost}
         deck={deck}
         onSelect={(category) => {

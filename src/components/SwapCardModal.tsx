@@ -10,6 +10,7 @@ import { CategoryIcon } from './Icons';
 interface SwapCardModalProps {
   open: boolean;
   language: Language;
+  selectedCategories: CategoryId[];
   unlockedByHost: CategoryId[];
   deck: Card[];
   onSelect: (category: CategoryId | 'random') => void;
@@ -19,6 +20,7 @@ interface SwapCardModalProps {
 export function SwapCardModal({
   open,
   language,
+  selectedCategories,
   unlockedByHost,
   deck,
   onSelect,
@@ -27,7 +29,8 @@ export function SwapCardModal({
   if (!open) return null;
 
   const availableCategories = CATEGORIES.filter((cat) => {
-    const isUnlocked = !cat.isPremium || unlockedByHost.includes(cat.id);
+    if (!selectedCategories.includes(cat.id)) return false;
+    const isUnlocked = (!cat.isPremium && !cat.adultOnly) || unlockedByHost.includes(cat.id);
     if (!isUnlocked) return false;
     return deck.some((c) => c.category === cat.id);
   });

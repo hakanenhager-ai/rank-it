@@ -199,7 +199,9 @@ export function swapCardInRound(
     new Set([...room.usedCardIds, ...room.round.usedCardIdsInRound, ...room.round.cardIds])
   );
   const rawPool =
-    targetCategory && targetCategory !== 'random'
+    targetCategory &&
+    targetCategory !== 'random' &&
+    room.selectedCategories.includes(targetCategory)
       ? [targetCategory]
       : room.selectedCategories;
 
