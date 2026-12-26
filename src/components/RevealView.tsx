@@ -111,7 +111,7 @@ export function RevealView({
               </>
             ) : (
               <span className="rounded-full bg-white/8 px-3 py-1 text-xs font-semibold text-white/60">
-                {t(language, 'waitingHostReveal')}
+                {t(language, 'waitingHostReveal', { name: protagonist?.name ?? '' })}
               </span>
             )}
           </div>
@@ -122,7 +122,7 @@ export function RevealView({
           {t(language, 'revealSubtitle', { name: protagonist?.name ?? '' })}
         </h2>
         <p className="mt-1 text-xs text-white/55">
-          {canReveal ? t(language, 'revealOrderNote') : t(language, 'waitingHostReveal')}
+          {canReveal ? t(language, 'revealOrderNote') : t(language, 'waitingHostReveal', { name: protagonist?.name ?? '' })}
         </p>
       </div>
 
@@ -154,7 +154,7 @@ export function RevealView({
                 rankBadge={idx + 1}
                 matched={activePlayerMatched}
                 onClick={canReveal ? () => onFlipSlot(idx) : undefined}
-                lockedHint={!canReveal ? t(language, 'waitingHostReveal') : undefined}
+                lockedHint={!canReveal ? t(language, 'waitingHostReveal', { name: protagonist?.name ?? '' }) : undefined}
                 variant="flip-wide"
                 layoutVariant={theme.layoutVariant}
                 rankColors={theme.tokens.rankColors}
