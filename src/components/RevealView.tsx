@@ -276,23 +276,35 @@ export function RevealView({
                     </div>
                     {allRevealed && detail && (
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="font-semibold text-emerald-300">
+                        <span
+                          style={{ color: 'var(--t-text)' }}
+                          className="font-bold"
+                        >
                           {t(language, 'roundPts', { pts: detail.pointsEarned })}
                         </span>
                         {detail.isRanker ? (
-                          <span className="text-amber-200/80">
+                          <span
+                            style={{ color: 'var(--t-text-muted)' }}
+                            className="font-semibold"
+                          >
                             ·{' '}
                             {detail.twoParticipantRule
                               ? t(language, 'rankerTwoPlayerLabel')
                               : t(language, 'rankerPointsLabel')}
                           </span>
                         ) : (
-                          <span className="text-white/45">
+                          <span style={{ color: 'var(--t-text-muted)' }}>
                             ({detail.correctPositions}/5)
                           </span>
                         )}
                         {detail.perfectBonus > 0 && (
-                          <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                          <span
+                            style={{
+                              backgroundColor: 'var(--t-accent-bg)',
+                              color: 'var(--t-accent-text)',
+                            }}
+                            className="rounded-full px-2 py-0.5 text-[10px] font-black"
+                          >
                             {t(language, 'perfectBonusBanner', {
                               bonus: PERFECT_MATCH_BONUS,
                             })}
@@ -303,7 +315,10 @@ export function RevealView({
                   </div>
                 </div>
 
-                <span className="shrink-0 font-[family-name:var(--font-display)] text-lg font-black text-white">
+                <span
+                  style={{ color: 'var(--t-text)' }}
+                  className="theme-font-display shrink-0 text-lg font-black"
+                >
                   {t(language, 'totalScore', { score: player.score })}
                 </span>
               </div>
@@ -312,7 +327,14 @@ export function RevealView({
         </div>
 
         {!evenTurnsReached && allRevealed && (
-          <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-center text-xs font-semibold text-amber-200">
+          <div
+            style={{
+              borderColor: 'var(--t-border)',
+              backgroundColor: 'var(--t-accent-bg)',
+              color: 'var(--t-accent-text)',
+            }}
+            className="rounded-2xl border px-3.5 py-2.5 text-center text-xs font-semibold"
+          >
             {t(language, 'twoPlayerEvenTurnsHint')}
           </div>
         )}

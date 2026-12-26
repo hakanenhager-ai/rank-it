@@ -293,9 +293,10 @@ html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([da
     .text-violet-200,
     .text-violet-100,
     .text-amber-300,
-    .text-amber-200
+    .text-amber-200,
+    .text-amber-200\/80
   ):not(.card-face):not(.card-face *) {
-  color: var(--t-accent-text);
+  color: var(--t-text);
 }
 
 html[data-theme]:not([data-theme="midnight"]):not([data-theme="arcade"]):not([data-theme="departure-board"])
