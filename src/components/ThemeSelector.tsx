@@ -124,34 +124,8 @@ export function ThemeSelector({
                 selected && 'ring-2 ring-[var(--t-focus-ring)]'
               )}
             >
-              {/* Miniature ranking page */}
-              <div
-                style={{
-                  backgroundColor: theme.tokens.bg,
-                  backgroundImage:
-                    theme.tokens.bgGradient !== 'none' ? theme.tokens.bgGradient : undefined,
-                  borderColor: theme.tokens.border,
-                  borderRadius: theme.tokens.radiusCard,
-                  fontFamily: theme.tokens.fontDisplay,
-                }}
-                className="w-full space-y-1 overflow-hidden border p-1.5"
-              >
-                {sampleWords.map((word, idx) => (
-                  <div
-                    key={word}
-                    style={{
-                      backgroundColor: theme.tokens.rankColors[idx] ?? theme.tokens.surface,
-                      color: theme.tokens.rankTextColors[idx] ?? theme.tokens.text,
-                      borderColor: theme.tokens.border,
-                      borderRadius: theme.tokens.radiusCard,
-                    }}
-                    className="flex items-center gap-1.5 border px-1.5 py-0.5 text-[9px] font-extrabold leading-tight"
-                  >
-                    <span className="shrink-0 opacity-85">#{idx + 1}</span>
-                    <span className="truncate">{word}</span>
-                  </div>
-                ))}
-              </div>
+              {/* Graphical miniature ranking page */}
+              <ThemeMiniature theme={theme} words={sampleWords} />
 
               <div className="flex w-full items-center justify-between gap-1.5 px-0.5">
                 <p
@@ -257,6 +231,296 @@ export function ThemeSelector({
           {t(language, 'removeUnlockedThemes')}
         </button>
       )}
+    </div>
+  );
+}
+
+function ThemeMiniature({
+  theme,
+  words,
+}: {
+  theme: ThemeDefinition;
+  words: [string, string, string];
+}) {
+  const v = theme.layoutVariant;
+  const rc = theme.tokens.rankColors;
+  const rtc = theme.tokens.rankTextColors;
+
+  const baseStyle: React.CSSProperties = {
+    backgroundColor: theme.tokens.bg,
+    backgroundImage:
+      theme.tokens.bgGradient !== 'none' ? theme.tokens.bgGradient : undefined,
+    borderColor: theme.tokens.border,
+    borderRadius: theme.tokens.radiusCard,
+    fontFamily: theme.tokens.fontDisplay,
+  };
+
+  if (v === 'bauhaus') {
+    const shapes = [
+      'polygon(50% 0%, 100% 100%, 0% 100%)',
+      'circle(48% at 50% 50%)',
+      'inset(0)',
+    ];
+    const heights = ['h-11', 'h-9', 'h-7'];
+    return (
+      <div
+        style={baseStyle}
+        className="relative flex h-[76px] w-full items-end gap-1 overflow-hidden border border-b-[3px] border-b-[#141414] px-2 pt-2"
+      >
+        {words.map((w, idx) => (
+          <div key={w} className="flex flex-1 flex-col items-stretch">
+            <div
+              style={{ backgroundColor: rc[idx], clipPath: shapes[idx] }}
+              className="mx-auto mb-0.5 h-3 w-4"
+            />
+            <div
+              style={{ backgroundColor: rc[idx], color: rtc[idx] }}
+              className={cn(heights[idx], 'flex flex-col items-center justify-center px-0.5 text-[7px] font-black leading-none')}
+            >
+              <span>{idx + 1}</span>
+              <span className="mt-0.5 max-w-full truncate text-[6px] opacity-90">{w}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'seventies') {
+    const widths = ['w-full', 'w-[90%]', 'w-[80%]'];
+    return (
+      <div
+        style={baseStyle}
+        className="relative flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 60"
+          className="pointer-events-none absolute -right-1 -top-1 h-10 w-16 opacity-35"
+        >
+          <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#7a2415" strokeWidth="7" />
+          <path d="M 20 60 A 40 40 0 0 1 100 60" fill="none" stroke="#ee7d1b" strokeWidth="7" />
+          <path d="M 30 60 A 30 30 0 0 1 90 60" fill="none" stroke="#0f7470" strokeWidth="7" />
+        </svg>
+        {words.map((w, idx) => (
+          <div
+            key={w}
+            style={{ backgroundColor: rc[idx], color: rtc[idx] }}
+            className={cn(
+              widths[idx],
+              'relative flex items-center gap-1 rounded-r-full border border-[#3b1a10] px-1.5 py-0.5 text-[8px] font-extrabold leading-tight'
+            )}
+          >
+            <span className="shrink-0">{idx + 1}</span>
+            <span className="truncate">{w}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'mixtape') {
+    return (
+      <div
+        style={baseStyle}
+        className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+      >
+        {words.map((w, idx) => (
+          <div
+            key={w}
+            className="flex items-center justify-between gap-1 rounded-[4px] bg-[#232327] p-0.5 pr-1"
+          >
+            <div
+              style={{ backgroundColor: rc[idx], color: rtc[idx] }}
+              className="flex min-w-0 flex-1 items-center gap-1 rounded-[2px] px-1.5 py-0.5 text-[8px] font-extrabold leading-tight"
+            >
+              <span className="shrink-0">{idx + 1}</span>
+              <span className="truncate">{w}</span>
+            </div>
+            <svg aria-hidden="true" width="18" height="9" viewBox="0 0 36 18" className="shrink-0">
+              <rect width="36" height="18" rx="9" fill="#111114" />
+              <circle cx="10" cy="9" r="4" fill="#d9d6cc" />
+              <circle cx="26" cy="9" r="4" fill="#d9d6cc" />
+            </svg>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'departure-board') {
+    return (
+      <div
+        style={{ backgroundColor: '#1b1d20', borderColor: '#2d2d35', borderRadius: theme.tokens.radiusCard }}
+        className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+      >
+        {words.map((w, idx) => (
+          <div key={w} className="flex items-center gap-1">
+            <span className="flex h-4 w-3.5 shrink-0 items-center justify-center rounded-[2px] bg-[#ffcf1a] font-mono text-[8px] font-black text-[#16181a]">
+              {idx + 1}
+            </span>
+            <div className="flex min-w-0 flex-1 gap-[1px] overflow-hidden">
+              {w
+                .toUpperCase()
+                .slice(0, 9)
+                .split('')
+                .map((ch, cIdx) => (
+                  <span
+                    key={cIdx}
+                    className="flex h-4 w-2.5 shrink-0 items-center justify-center rounded-[1px] bg-[#0c0c0f] font-mono text-[7px] font-bold text-[#fef3c7]"
+                  >
+                    {ch === ' ' ? '\u00A0' : ch}
+                  </span>
+                ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'arcade') {
+    const ord = ['1ST', '2ND', '3RD'];
+    return (
+      <div
+        style={{ backgroundColor: '#0a0a14', borderColor: '#3a3d5c', borderRadius: theme.tokens.radiusCard }}
+        className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border-2 p-1.5"
+      >
+        {words.map((w, idx) => (
+          <div
+            key={w}
+            style={{
+              color: rc[idx],
+              borderColor: idx === 0 ? '#5cf2ff' : 'transparent',
+            }}
+            className="flex items-center gap-1.5 border px-1 py-0.5 font-mono text-[8px] font-black uppercase leading-tight"
+          >
+            <span className="shrink-0">{ord[idx]}</span>
+            <span className="truncate">{w}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'pop-blocks') {
+    return (
+      <div
+        style={baseStyle}
+        className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+      >
+        {words.map((w, idx) => (
+          <div
+            key={w}
+            style={{
+              backgroundColor: rc[idx],
+              color: rtc[idx],
+              boxShadow: '2px 2px 0 #000',
+            }}
+            className="flex items-center gap-1 border-[1.5px] border-black px-1.5 py-0.5 text-[8px] font-black uppercase leading-tight"
+          >
+            <span className="shrink-0">{idx + 1}</span>
+            <span className="truncate">{w}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'physical-cards') {
+    const rots = ['-rotate-1', 'rotate-1', '-rotate-1'];
+    const dots = ['#8a5a00', '#b8390e', '#5b3bb0'];
+    return (
+      <div
+        style={baseStyle}
+        className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+      >
+        {words.map((w, idx) => (
+          <div
+            key={w}
+            className={cn(
+              rots[idx],
+              'flex items-center gap-1.5 rounded-[5px] border border-[#e0d8c8] bg-[#fffdf9] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1c1c1c] shadow-sm'
+            )}
+          >
+            <span
+              style={{ backgroundColor: dots[idx] }}
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+            />
+            <span className="truncate">{w}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (v === 'modern-clean') {
+    return (
+      <div
+        style={baseStyle}
+        className="flex h-[76px] w-full flex-col justify-center overflow-hidden border p-1.5"
+      >
+        <div className="divide-y divide-[#e6e8ec] rounded-md border border-[#e6e8ec] bg-white">
+          {words.map((w, idx) => (
+            <div
+              key={w}
+              className="flex items-center gap-1.5 px-1.5 py-1 text-[8px] font-bold text-[#111318]"
+            >
+              <span style={{ color: rc[idx] }} className="shrink-0 font-black">
+                {idx + 1}
+              </span>
+              <span className="truncate">{w}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (v === 'paper-reams') {
+    return (
+      <div
+        style={baseStyle}
+        className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+      >
+        {words.map((w, idx) => (
+          <div
+            key={w}
+            style={{
+              backgroundColor: rc[idx],
+              color: rtc[idx],
+              boxShadow: '0 2px 0 rgba(0,66,27,0.2)',
+            }}
+            className="flex items-center gap-1.5 rounded-[2px] border border-[#00421B] px-1.5 py-0.5 text-[8px] font-bold leading-tight"
+          >
+            <span className="shrink-0">{idx + 1}</span>
+            <span className="truncate">{w}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // midnight (tactile cream cards on dark gradient)
+  return (
+    <div
+      style={baseStyle}
+      className="flex h-[76px] w-full flex-col justify-center gap-1 overflow-hidden border p-1.5"
+    >
+      {words.map((w, idx) => (
+        <div
+          key={w}
+          className="flex items-center gap-1.5 rounded-md border border-pink-400/50 bg-[#fbf8ef] px-1.5 py-0.5 text-[8px] font-extrabold text-slate-900 shadow-sm"
+        >
+          <span
+            style={{ backgroundColor: rc[idx], color: rtc[idx] }}
+            className="flex h-3 w-3 shrink-0 items-center justify-center rounded text-[7px] font-black"
+          >
+            {idx + 1}
+          </span>
+          <span className="truncate">{w}</span>
+        </div>
+      ))}
     </div>
   );
 }
