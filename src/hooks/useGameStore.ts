@@ -17,6 +17,7 @@ import {
   swapCardInRound,
 } from '@/lib/gameEngine';
 import { roomRepository } from '@/lib/roomRepository';
+import { statsLogger } from '@/lib/statsLogger';
 import { gameStorage } from '@/lib/storage';
 import { Card, CategoryId, GameRoom, Language, LocalPreferences } from '@/types/game';
 
@@ -223,6 +224,7 @@ export function useGameStore(): GameStoreState {
     setRoom(newRoom);
     setActivePlayerId(hostPlayer.id);
     await roomRepository.saveRoom(newRoom);
+    void statsLogger.syncRoomStats(newRoom);
     return newRoom;
   }, []);
 
@@ -242,6 +244,7 @@ export function useGameStore(): GameStoreState {
     setRoom(updated);
     setActivePlayerId(player.id);
     await roomRepository.saveRoom(updated);
+    void statsLogger.syncRoomStats(updated);
     return { ok: true as const, room: updated };
   }, []);
 
@@ -272,6 +275,7 @@ export function useGameStore(): GameStoreState {
       };
       setRoom(updated);
       await roomRepository.saveRoom(updated);
+      void statsLogger.syncRoomStats(updated);
     },
     [room]
   );
@@ -321,6 +325,7 @@ export function useGameStore(): GameStoreState {
       const updated = removePlayerFromRoom(latest, targetPlayerId);
       setRoom(updated);
       await roomRepository.saveRoom(updated);
+      void statsLogger.syncRoomStats(updated);
     },
     [room, activePlayerId]
   );
@@ -332,6 +337,7 @@ export function useGameStore(): GameStoreState {
     const updated = startNewRound(latest, activeDeck);
     setRoom(updated);
     await roomRepository.saveRoom(updated);
+    void statsLogger.logRoundStarted(updated);
   }, [room]);
 
   const swapCard = useCallback(
