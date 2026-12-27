@@ -38,7 +38,7 @@ const PREFS_KEY = `${PREFIX}preferences`;
 const SESSION_KEY = `${PREFIX}active_session`;
 
 const DEFAULT_PREFS: LocalPreferences = {
-  language: 'sv',
+  language: 'en',
   unlockedCategories: [],
   lastPlayerName: '',
 };

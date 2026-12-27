@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@/hooks/useGameStore';
 import { useThemeManager } from '@/hooks/useThemeManager';
 import { normalizeRoomCode } from '@/lib/gameEngine';
+import { hasCompletedThemeOnboarding, markThemeOnboardingDone } from '@/lib/themeStorage';
 import { CategoryId } from '@/types/game';
 import { AdminImportModal } from './AdminImportModal';
 import { CustomCardsModal } from './CustomCardsModal';
@@ -11,12 +12,14 @@ import { GuesserView } from './GuesserView';
 import { Header } from './Header';
 import { HomeView } from './HomeView';
 import { LobbyView } from './LobbyView';
+import { PremiumModal } from './PremiumModal';
 import { ProtagonistView } from './ProtagonistView';
 import { RevealView } from './RevealView';
 import { RulesModal } from './RulesModal';
 import { ShareQrView } from './ShareQrView';
 import { SimPlayerBar } from './SimPlayerBar';
 import { UnlockModal } from './UnlockModal';
+import { WelcomeView } from './WelcomeView';
 
 export function GameApp() {
   const store = useGameStore();
@@ -24,16 +27,22 @@ export function GameApp() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [unlockModalCat, setUnlockModalCat] = useState<CategoryId | null>(null);
+  const [premiumOpen, setPremiumOpen] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [initialJoinCode, setInitialJoinCode] = useState('');
   const [protagonistOrder, setProtagonistOrder] = useState<string[]>([]);
 
-  // Read ?room=XXXX from URL for QR-code joining
+  // Read ?room=XXXX from URL for QR-code joining & check first-time theme onboarding
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const roomParam = params.get('room');
     if (roomParam) {
       setInitialJoinCode(normalizeRoomCode(roomParam));
+      return;
+    }
+    if (!hasCompletedThemeOnboarding()) {
+      setShowWelcome(true);
     }
   }, []);
 
@@ -147,18 +156,36 @@ export function GameApp() {
 
       <main>
         {!room || !activePlayerId ? (
-          <HomeView
-            language={language}
-            defaultName={preferences.lastPlayerName}
-            initialJoinCode={initialJoinCode}
-            unlockedCategories={preferences.unlockedCategories}
-            deck={store.deck}
-            activeTheme={themeMgr.activeTheme}
-            onHostRoom={store.hostRoom}
-            onJoinRoom={handleJoinRoom}
-            onRequestUnlock={(catId) => setUnlockModalCat(catId)}
-            onOpenCustomManager={() => setCustomModalOpen(true)}
-          />
+          showWelcome && !initialJoinCode ? (
+            <WelcomeView
+              language={language}
+              activeTheme={themeMgr.activeTheme}
+              availableThemes={themeMgr.availableThemes}
+              hasUnlockedHiddenThemes={themeMgr.hasUnlockedHiddenThemes}
+              onSelectTheme={handleSelectTheme}
+              onUnlockThemeCode={handleUnlockThemeCode}
+              onRemoveUnlockedThemes={themeMgr.removeUnlockedThemes}
+              onContinue={() => {
+                markThemeOnboardingDone();
+                setShowWelcome(false);
+              }}
+              onOpenPremium={() => setPremiumOpen(true)}
+            />
+          ) : (
+            <HomeView
+              language={language}
+              defaultName={preferences.lastPlayerName}
+              initialJoinCode={initialJoinCode}
+              unlockedCategories={preferences.unlockedCategories}
+              deck={store.deck}
+              activeTheme={themeMgr.activeTheme}
+              onHostRoom={store.hostRoom}
+              onJoinRoom={handleJoinRoom}
+              onRequestUnlock={(catId) => setUnlockModalCat(catId)}
+              onOpenCustomManager={() => setCustomModalOpen(true)}
+              onOpenPremium={() => setPremiumOpen(true)}
+            />
+          )
         ) : room.phase === 'lobby' ? (
           <LobbyView
             room={room}
@@ -291,6 +318,13 @@ export function GameApp() {
         open={rulesOpen}
         language={language}
         onClose={() => setRulesOpen(false)}
+      />
+
+      {/* Prepared Buy Premium Modal (200 SEK / 20 USD / 20 EUR) */}
+      <PremiumModal
+        open={premiumOpen}
+        language={language}
+        onClose={() => setPremiumOpen(false)}
       />
     </div>
   );

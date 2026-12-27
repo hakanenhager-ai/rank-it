@@ -4,6 +4,7 @@ const THEME_ID_KEY = 'fow_v1_theme_id';
 const FOLLOW_HOST_KEY = 'fow_v1_follow_host';
 const THEME_TOKENS_KEY = 'fow_v1_theme_tokens';
 const THEME_VARS_CACHE_KEY = 'fow_v1_theme_vars';
+const THEME_ONBOARDED_KEY = 'fow_v1_theme_onboarded';
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
@@ -22,8 +23,30 @@ export function saveThemeId(themeId: string): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.setItem(THEME_ID_KEY, themeId);
+    window.localStorage.setItem(THEME_ONBOARDED_KEY, 'true');
   } catch {
     // ignore storage errors
+  }
+}
+
+export function hasCompletedThemeOnboarding(): boolean {
+  if (!isBrowser()) return true;
+  try {
+    return (
+      window.localStorage.getItem(THEME_ONBOARDED_KEY) === 'true' ||
+      Boolean(window.localStorage.getItem(THEME_ID_KEY))
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function markThemeOnboardingDone(): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.setItem(THEME_ONBOARDED_KEY, 'true');
+  } catch {
+    // ignore
   }
 }
 

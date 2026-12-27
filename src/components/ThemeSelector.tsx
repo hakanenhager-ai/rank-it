@@ -7,6 +7,14 @@ import { cn } from '@/lib/cn';
 import { Language } from '@/types/game';
 import { ThemeDefinition } from '@/types/theme';
 
+const MINIATURE_SAMPLE_WORDS: Record<Language, [string, string, string]> = {
+  en: ['Pizza', 'Friday night', 'Rainy Monday'],
+  sv: ['Pizza', 'Fredagsmys', 'Regnig måndag'],
+  fr: ['Pizza', 'Vendredi soir', 'Lundi pluvieux'],
+  de: ['Pizza', 'Freitagabend', 'Regenmontag'],
+  es: ['Pizza', 'Viernes noche', 'Lunes lluvioso'],
+};
+
 interface ThemeSelectorProps {
   language: Language;
   availableThemes: ThemeDefinition[];
@@ -92,12 +100,13 @@ export function ThemeSelector({
         )}
       </div>
 
-      {/* Theme preview cards */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {/* Theme miniature ranking previews (localized to selected language) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {availableThemes.map((theme) => {
           const selected =
             theme.id === activeThemeId && (!isGuestInRoom || !followHost);
           const displayName = getLocalizedText(theme.name, language);
+          const sampleWords = MINIATURE_SAMPLE_WORDS[language] ?? MINIATURE_SAMPLE_WORDS.en;
 
           return (
             <button
@@ -111,34 +120,59 @@ export function ThemeSelector({
                 backgroundColor: 'var(--t-surface-muted)',
               }}
               className={cn(
-                'relative flex items-center justify-between gap-2 p-2.5 text-left transition active:scale-[0.98]',
+                'relative flex flex-col gap-2 p-2 text-left transition active:scale-[0.98]',
                 selected && 'ring-2 ring-[var(--t-focus-ring)]'
               )}
             >
-              <div className="min-w-0">
-                <div className="mb-1.5 flex items-center gap-1">
-                  {theme.previewSwatches.map((hex, i) => (
-                    <span
-                      key={i}
-                      className="h-3.5 w-3.5 rounded-full border border-black/20"
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
-                </div>
-                <p className="truncate text-xs font-bold">{displayName}</p>
+              {/* Miniature ranking page */}
+              <div
+                style={{
+                  backgroundColor: theme.tokens.bg,
+                  backgroundImage:
+                    theme.tokens.bgGradient !== 'none' ? theme.tokens.bgGradient : undefined,
+                  borderColor: theme.tokens.border,
+                  borderRadius: theme.tokens.radiusCard,
+                  fontFamily: theme.tokens.fontDisplay,
+                }}
+                className="w-full space-y-1 overflow-hidden border p-1.5"
+              >
+                {sampleWords.map((word, idx) => (
+                  <div
+                    key={word}
+                    style={{
+                      backgroundColor: theme.tokens.rankColors[idx] ?? theme.tokens.surface,
+                      color: theme.tokens.rankTextColors[idx] ?? theme.tokens.text,
+                      borderColor: theme.tokens.border,
+                      borderRadius: theme.tokens.radiusCard,
+                    }}
+                    className="flex items-center gap-1.5 border px-1.5 py-0.5 text-[9px] font-extrabold leading-tight"
+                  >
+                    <span className="shrink-0 opacity-85">#{idx + 1}</span>
+                    <span className="truncate">{word}</span>
+                  </div>
+                ))}
               </div>
 
-              {selected && (
-                <span
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                  style={{
-                    background: 'var(--t-primary-bg)',
-                    color: 'var(--t-primary-text)',
-                  }}
+              <div className="flex w-full items-center justify-between gap-1.5 px-0.5">
+                <p
+                  style={{ color: 'var(--t-text)' }}
+                  className="truncate text-xs font-bold"
                 >
-                  <Check className="h-3 w-3 stroke-[3]" />
-                </span>
-              )}
+                  {displayName}
+                </p>
+
+                {selected && (
+                  <span
+                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      background: 'var(--t-primary-bg)',
+                      color: 'var(--t-primary-text)',
+                    }}
+                  >
+                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                  </span>
+                )}
+              </div>
             </button>
           );
         })}

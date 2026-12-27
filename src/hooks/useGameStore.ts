@@ -55,7 +55,7 @@ export interface GameStoreState {
 export function useGameStore(): GameStoreState {
   const [ready, setReady] = useState(false);
   const [preferences, setPreferences] = useState<LocalPreferences>({
-    language: 'sv',
+    language: 'en',
     unlockedCategories: [],
     lastPlayerName: '',
   });

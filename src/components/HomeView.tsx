@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { ArrowRight, Crown, Play, Users } from 'lucide-react';
+import { ArrowRight, Crown, Play, Sparkles, Users } from 'lucide-react';
 import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -22,6 +22,7 @@ interface HomeViewProps {
   onJoinRoom: (code: string, name: string) => Promise<boolean>;
   onRequestUnlock: (catId: CategoryId) => void;
   onOpenCustomManager: () => void;
+  onOpenPremium: () => void;
 }
 
 export function HomeView({
@@ -35,6 +36,7 @@ export function HomeView({
   onJoinRoom,
   onRequestUnlock,
   onOpenCustomManager,
+  onOpenPremium,
 }: HomeViewProps) {
   const [mode, setMode] = useState<'host' | 'join'>(initialJoinCode ? 'join' : 'host');
   const [name, setName] = useState(defaultName);
@@ -240,9 +242,22 @@ export function HomeView({
               monochromeTheme={Boolean(activeTheme.tokens.monochromeCategoryTint)}
             />
 
-            <p className="text-center text-xs opacity-60">
-              {t(language, 'hostSharesPremium')}
-            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span className="opacity-65">{t(language, 'hostSharesPremium')}</span>
+              <button
+                type="button"
+                onClick={onOpenPremium}
+                style={{
+                  borderColor: 'var(--t-border)',
+                  backgroundColor: 'var(--t-surface-muted)',
+                  color: 'var(--t-text)',
+                }}
+                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition hover:opacity-80"
+              >
+                <Sparkles className="h-3 w-3" />
+                {t(language, 'buyPremiumBtn')}
+              </button>
+            </div>
 
             {error && (
               <div
