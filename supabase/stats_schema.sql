@@ -62,6 +62,11 @@ create policy "Allow anon select category_usage_logs"
   to anon
   using (true);
 
+-- Grant table/view/sequence access to anon & authenticated roles
+grant select, insert, update on table public.room_stats to anon, authenticated;
+grant select, insert on table public.category_usage_logs to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 -- Helpful view in Supabase Table Editor for most popular categories:
 create or replace view public.category_popularity as
 select
@@ -72,3 +77,5 @@ select
 from public.category_usage_logs
 group by category_id
 order by times_played desc;
+
+grant select on public.category_popularity to anon, authenticated;
