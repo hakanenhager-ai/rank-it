@@ -228,4 +228,19 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
     expect(afterKick.players.map((p) => p.id)).toEqual([host.id, alice.id]);
     expect(afterKick.protagonistOrder).toEqual([host.id, alice.id]);
   });
+
+  it('reconnects an existing player by name instead of creating a duplicate', () => {
+    const { room: base } = createRoom({
+      hostName: 'Host',
+      selectedCategories: ['food-drink'],
+      unlockedByHost: [],
+      existingCodes: [],
+    });
+    const withAlice = addPlayerToRoom(base, 'Alice').room;
+    const alice = withAlice.players[1];
+
+    const rejoined = addPlayerToRoom(withAlice, '  alice  ', { isSimulated: false });
+    expect(rejoined.player.id).toBe(alice.id);
+    expect(rejoined.room.players).toHaveLength(2);
+  });
 });

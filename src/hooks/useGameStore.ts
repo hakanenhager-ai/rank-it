@@ -243,8 +243,10 @@ export function useGameStore(): GameStoreState {
     gameStorage.saveActiveSession({ roomCode: updated.code, playerId: player.id });
     setRoom(updated);
     setActivePlayerId(player.id);
-    await roomRepository.saveRoom(updated);
-    void statsLogger.syncRoomStats(updated);
+    if (updated !== existing) {
+      await roomRepository.saveRoom(updated);
+      void statsLogger.syncRoomStats(updated);
+    }
     return { ok: true as const, room: updated };
   }, []);
 

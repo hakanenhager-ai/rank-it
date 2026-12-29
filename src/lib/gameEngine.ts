@@ -132,6 +132,16 @@ export function addPlayerToRoom(
   playerName: string,
   options: { isSimulated?: boolean } = {}
 ): { room: GameRoom; player: Player } {
+  const cleanLower = playerName.trim().toLowerCase();
+  if (!options.isSimulated && cleanLower) {
+    const existingPlayer = room.players.find(
+      (p) => p.name.trim().toLowerCase() === cleanLower
+    );
+    if (existingPlayer) {
+      return { room, player: existingPlayer };
+    }
+  }
+
   const player = createPlayer(playerName, {
     isHost: false,
     isSimulated: options.isSimulated,

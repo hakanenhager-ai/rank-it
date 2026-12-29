@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { CheckCircle2, Lock, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, Crown, Lock, Sparkles } from 'lucide-react';
 import { getLocalizedText, t } from '@/i18n';
 import { shuffle } from '@/lib/deck';
 import { Card, GameRoom, Language } from '@/types/game';
@@ -26,7 +26,7 @@ export function GuesserView({
   onSubmitGuess,
 }: GuesserViewProps) {
   const round = room.round;
-  if (!round) return null;
+  if (!round || activePlayerId === round.protagonistId) return null;
 
   const protagonist = room.players.find((p) => p.id === round.protagonistId);
   const existingGuess = round.guesses[activePlayerId];
@@ -61,8 +61,11 @@ export function GuesserView({
   }, [existingGuess, guessOrder, cardsById]);
 
   if (existingGuess) {
+    const guessers = room.players.filter((p) => p.id !== round.protagonistId);
+    const doneCount = guessers.filter((p) => Boolean(round.guesses[p.id])).length;
+
     return (
-      <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-3 sm:pt-5">
+      <div className="mx-auto w-full max-w-2xl space-y-3 px-4 pb-28 pt-3 sm:pt-5">
         <div className="glass-panel rounded-3xl p-4 text-center sm:p-6">
           <div className="flex items-center justify-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-300 shadow-sm">
@@ -113,6 +116,92 @@ export function GuesserView({
                 </span>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Live status for other guessers */}
+        <div className="glass-panel rounded-3xl p-4 sm:p-5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3
+              style={{ color: 'var(--t-text)' }}
+              className="theme-font-display text-sm font-bold"
+            >
+              {t(language, 'guessesProgress', {
+                done: doneCount,
+                total: guessers.length,
+              })}
+            </h3>
+          </div>
+
+          <div
+            style={{ backgroundColor: 'var(--t-surface-muted)' }}
+            className="mb-3 h-2 overflow-hidden rounded-full"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-violet-500 via-pink-500 to-emerald-400 transition-all duration-500"
+              style={{
+                width:
+                  guessers.length > 0 ? `${(doneCount / guessers.length) * 100}%` : '0%',
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {room.players.map((p) => {
+              const isProt = p.id === round.protagonistId;
+              const hasGuessed = Boolean(round.guesses[p.id]);
+              return (
+                <div
+                  key={p.id}
+                  style={{
+                    borderColor: 'var(--t-border)',
+                    backgroundColor: 'var(--t-surface-muted)',
+                    color: 'var(--t-text)',
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5"
+                >
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="text-sm">{p.avatarEmoji}</span>
+                    <span className="truncate text-xs font-bold">{p.name}</span>
+                  </div>
+
+                  {isProt ? (
+                    <span
+                      style={{
+                        backgroundColor: 'var(--t-accent-bg)',
+                        color: 'var(--t-accent-text)',
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                    >
+                      <Crown className="h-2.5 w-2.5" />
+                      {t(language, 'protagonistStatus')}
+                    </span>
+                  ) : hasGuessed ? (
+                    <span
+                      style={{
+                        backgroundColor: 'var(--t-accent-bg)',
+                        color: 'var(--t-accent-text)',
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                    >
+                      <CheckCircle2 className="h-2.5 w-2.5" />
+                      {t(language, 'guessedStatus')}
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        backgroundColor: 'var(--t-surface)',
+                        color: 'var(--t-text-muted)',
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    >
+                      <Clock className="h-2.5 w-2.5 animate-pulse" />
+                      {t(language, 'thinkingStatus')}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
