@@ -235,8 +235,8 @@ export function RevealView({
 
               {/* Per-card reveal feedback strip */}
               {isRevealed && (
-                <div className="animate-pop-in flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="animate-pop-in flex items-start justify-between gap-2 px-2 text-xs">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                     {matchingPlayers.length > 0 ? (
                       matchingPlayers.map((mp) => (
                         <span
@@ -267,7 +267,7 @@ export function RevealView({
                           ? 'var(--t-text)'
                           : 'var(--t-text-muted)',
                       }}
-                      className="font-bold"
+                      className="ml-auto shrink-0 text-right font-bold"
                     >
                       {activePlayerMatched
                         ? t(language, 'correctMatch')
