@@ -30,6 +30,7 @@ interface RevealViewProps {
   onFlipSlot: (slotIndex: number) => void;
   onFlipAll: () => void;
   onNextRound: () => void;
+  onOpenPremium?: () => void;
 }
 
 export function RevealView({
@@ -41,6 +42,7 @@ export function RevealView({
   onFlipSlot,
   onFlipAll,
   onNextRound,
+  onOpenPremium,
 }: RevealViewProps) {
   const round = room.round;
   if (!round || !round.protagonistRanking) return null;
@@ -409,6 +411,39 @@ export function RevealView({
             {t(language, 'twoPlayerEvenTurnsHint')}
           </div>
         )}
+
+        {room.partyMode &&
+          !room.unlockedByHost.includes('spicy-sex') &&
+          round.roundNumber >= 4 &&
+          onOpenPremium && (
+            <div
+              style={{
+                borderColor: 'var(--t-border)',
+                backgroundColor: 'var(--t-accent-bg)',
+                color: 'var(--t-accent-text)',
+                borderRadius: 'var(--t-radius-card)',
+              }}
+              className="flex flex-col items-center justify-between gap-3 border p-4 text-center sm:flex-row sm:text-left"
+            >
+              <div className="space-y-0.5">
+                <p className="text-sm font-black">{t(language, 'partyModeUpsellTitle')}</p>
+                <p className="text-xs opacity-85">{t(language, 'partyModeUpsellDesc')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenPremium}
+                style={{
+                  background: 'var(--t-primary-bg)',
+                  color: 'var(--t-primary-text)',
+                  borderColor: 'var(--t-primary-border)',
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-black shadow transition hover:opacity-90 active:scale-[0.98]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {t(language, 'partyModeUpsellBtn')}
+              </button>
+            </div>
+          )}
 
         {/* Next round CTA — rotates protagonist automatically! */}
         <div className="space-y-2 pt-1">

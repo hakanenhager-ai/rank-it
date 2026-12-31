@@ -33,7 +33,7 @@ export interface GameStoreState {
   setLanguage: (lang: Language) => void;
   toggleUnlockedCategory: (catId: CategoryId, unlock?: boolean) => Promise<void>;
   refreshDeck: () => void;
-  hostRoom: (name: string, categories: CategoryId[], themeId?: string) => Promise<GameRoom>;
+  hostRoom: (name: string, categories: CategoryId[], themeId?: string, partyMode?: boolean) => Promise<GameRoom>;
   joinRoom: (code: string, name: string) => Promise<{ ok: true; room: GameRoom } | { ok: false }>;
   leaveRoom: () => void;
   updateRoomCategories: (categories: CategoryId[]) => Promise<void>;
@@ -206,7 +206,7 @@ export function useGameStore(): GameStoreState {
     }
   }, []);
 
-  const hostRoom = useCallback(async (name: string, categories: CategoryId[], themeId?: string) => {
+  const hostRoom = useCallback(async (name: string, categories: CategoryId[], themeId?: string, partyMode?: boolean) => {
     const prefs = gameStorage.getPreferences();
     const nextPrefs: LocalPreferences = { ...prefs, lastPlayerName: name.trim() };
     gameStorage.savePreferences(nextPrefs);
@@ -219,6 +219,7 @@ export function useGameStore(): GameStoreState {
       unlockedByHost: prefs.unlockedCategories,
       existingCodes,
       themeId,
+      partyMode,
     });
     gameStorage.saveActiveSession({ roomCode: newRoom.code, playerId: hostPlayer.id });
     setRoom(newRoom);

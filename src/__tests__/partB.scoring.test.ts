@@ -8,6 +8,7 @@ import {
   createRoom,
   enterRevealPhase,
   generateRoomCode,
+  getPartyModeCategories,
   getStandings,
   lockProtagonistRanking,
   normalizeRoomCode,
@@ -242,5 +243,37 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
     const rejoined = addPlayerToRoom(withAlice, '  alice  ', { isSimulated: false });
     expect(rejoined.player.id).toBe(alice.id);
     expect(rejoined.room.players).toHaveLength(2);
+  });
+
+  it('progressively escalates Party Mode categories by round and respects unlocked premium', () => {
+    const r1Free = getPartyModeCategories(1, []);
+    expect(r1Free).toContain('food-drink');
+    expect(r1Free).not.toContain('romance-dating');
+    expect(r1Free).not.toContain('provocative');
+    expect(r1Free).not.toContain('spicy-sex');
+
+    const r3Free = getPartyModeCategories(3, []);
+    expect(r3Free).toContain('romance-dating');
+    expect(r3Free).toContain('provocative');
+    expect(r3Free).not.toContain('spicy-sex');
+
+    const r5Free = getPartyModeCategories(5, []);
+    expect(r5Free).toEqual(['romance-dating', 'provocative']);
+
+    const r5Premium = getPartyModeCategories(5, ['spicy-sex'], DEFAULT_CARDS);
+    expect(r5Premium).toContain('spicy-sex');
+    expect(r5Premium).toContain('romance-dating');
+    expect(r5Premium).toContain('provocative');
+
+    const { room } = createRoom({
+      hostName: 'Host',
+      selectedCategories: [],
+      unlockedByHost: [],
+      existingCodes: [],
+      partyMode: true,
+    });
+    expect(room.partyMode).toBe(true);
+    const round1 = startNewRound(room, DEFAULT_CARDS);
+    expect(round1.selectedCategories).not.toContain('provocative');
   });
 });

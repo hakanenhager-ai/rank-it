@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { ArrowRight, Crown, Play, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Crown, Flame, Play, Sparkles, Users } from 'lucide-react';
 import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -18,7 +18,7 @@ interface HomeViewProps {
   unlockedCategories: CategoryId[];
   deck: Card[];
   activeTheme: ThemeDefinition;
-  onHostRoom: (name: string, categories: CategoryId[], themeId?: string) => Promise<unknown>;
+  onHostRoom: (name: string, categories: CategoryId[], themeId?: string, partyMode?: boolean) => Promise<unknown>;
   onJoinRoom: (code: string, name: string) => Promise<boolean>;
   onRequestUnlock: (catId: CategoryId) => void;
   onOpenCustomManager: () => void;
@@ -42,6 +42,7 @@ export function HomeView({
   const [name, setName] = useState(defaultName);
   const [roomCode, setRoomCode] = useState(initialJoinCode);
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(FREE_CATEGORY_IDS);
+  const [partyMode, setPartyMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,7 +96,7 @@ export function HomeView({
     const validSelected = selectedCategories.filter(
       (id) => FREE_CATEGORY_IDS.includes(id) || unlockedCategories.includes(id)
     );
-    if (validSelected.length === 0) {
+    if (!partyMode && validSelected.length === 0) {
       setError(t(language, 'needCategoryError'));
       return;
     }
@@ -103,13 +104,13 @@ export function HomeView({
       (sum, catId) => sum + (deckCounts[catId] ?? 0),
       0
     );
-    if (totalAvailableCards < 5) {
+    if (!partyMode && totalAvailableCards < 5) {
       setError(t(language, 'needMoreCardsError', { count: totalAvailableCards }));
       return;
     }
     setIsSubmitting(true);
     try {
-      await onHostRoom(name.trim(), validSelected, activeTheme.id);
+      await onHostRoom(name.trim(), validSelected, activeTheme.id, partyMode);
     } finally {
       setIsSubmitting(false);
     }
@@ -231,16 +232,84 @@ export function HomeView({
               )}
             </div>
 
-            <CategoryPicker
-              language={language}
-              selected={selectedCategories}
-              unlockedCategories={unlockedCategories}
-              onChangeSelected={setSelectedCategories}
-              onRequestUnlock={onRequestUnlock}
-              onOpenCustomManager={onOpenCustomManager}
-              deckCounts={deckCounts}
-              monochromeTheme={Boolean(activeTheme.tokens.monochromeCategoryTint)}
-            />
+            <button
+              type="button"
+              role="switch"
+              aria-checked={partyMode}
+              onClick={() => setPartyMode((prev) => !prev)}
+              style={{
+                borderColor: partyMode ? 'var(--t-primary-bg)' : 'var(--t-border)',
+                borderWidth: partyMode ? '2px' : 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+                backgroundColor: partyMode ? 'var(--t-accent-bg)' : 'var(--t-surface-elevated)',
+                color: 'var(--t-text)',
+              }}
+              className="flex w-full items-center justify-between gap-3 p-3.5 text-left transition active:scale-[0.99]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  style={{
+                    background: partyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
+                    color: partyMode ? 'var(--t-primary-text)' : 'var(--t-text)',
+                  }}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition"
+                >
+                  <Flame className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold">
+                      {t(language, 'partyModeTitle')}
+                    </span>
+                    <span
+                      style={{
+                        backgroundColor: partyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
+                        color: partyMode ? 'var(--t-primary-text)' : 'var(--t-text-muted)',
+                      }}
+                      className="rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
+                    >
+                      {t(language, 'partyModeAutoBadge')}
+                    </span>
+                  </div>
+                  <p
+                    style={{ color: 'var(--t-text-muted)' }}
+                    className="mt-0.5 text-xs leading-snug"
+                  >
+                    {t(language, 'partyModeDesc')}
+                  </p>
+                </div>
+              </div>
+              <div
+                style={{
+                  background: partyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
+                  borderColor: 'var(--t-border)',
+                }}
+                className="relative h-6 w-11 shrink-0 rounded-full border transition"
+              >
+                <span
+                  style={{
+                    backgroundColor: partyMode ? 'var(--t-primary-text)' : 'var(--t-text-muted)',
+                  }}
+                  className={cn(
+                    'absolute top-0.5 h-4 w-4 rounded-full transition-transform',
+                    partyMode ? 'translate-x-5' : 'translate-x-0.5'
+                  )}
+                />
+              </div>
+            </button>
+
+            <div className={cn('transition-opacity', partyMode && 'pointer-events-none opacity-45')}>
+              <CategoryPicker
+                language={language}
+                selected={selectedCategories}
+                unlockedCategories={unlockedCategories}
+                onChangeSelected={setSelectedCategories}
+                onRequestUnlock={onRequestUnlock}
+                onOpenCustomManager={onOpenCustomManager}
+                deckCounts={deckCounts}
+                monochromeTheme={Boolean(activeTheme.tokens.monochromeCategoryTint)}
+              />
+            </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="opacity-65">{t(language, 'hostSharesPremium')}</span>

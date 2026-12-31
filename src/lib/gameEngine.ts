@@ -92,21 +92,71 @@ export function pickSimulatedName(existingNames: string[]): string {
   return `Player ${existingNames.length + 1}`;
 }
 
+const PARTY_LIGHT_CATEGORIES: CategoryId[] = [
+  'food-drink',
+  'tv-shows',
+  'entertainment',
+  'sports-leisure',
+  'everyday-life',
+  'travel',
+  'celebrities',
+  'office-life',
+];
+
+const PARTY_WARMING_CATEGORIES: CategoryId[] = [
+  'everyday-life',
+  'celebrities',
+  'office-life',
+  'romance-dating',
+  'provocative',
+];
+
+const PARTY_HOT_CATEGORIES: CategoryId[] = [
+  'romance-dating',
+  'provocative',
+];
+
+export function getPartyModeCategories(
+  roundNumber: number,
+  unlockedByHost: CategoryId[],
+  deck?: Card[]
+): CategoryId[] {
+  let pool: CategoryId[];
+  if (roundNumber <= 2) {
+    pool = [...PARTY_LIGHT_CATEGORIES];
+  } else if (roundNumber <= 4) {
+    pool = [...PARTY_WARMING_CATEGORIES];
+  } else {
+    pool = [...PARTY_HOT_CATEGORIES];
+    if (unlockedByHost.includes('spicy-sex')) {
+      pool.push('spicy-sex');
+    }
+    if (
+      unlockedByHost.includes('custom') &&
+      deck?.some((c) => c.category === 'custom')
+    ) {
+      pool.push('custom');
+    }
+  }
+  const safe = filterAllowedCategories(pool, unlockedByHost);
+  return safe.length > 0 ? safe : ['food-drink'];
+}
+
 export function createRoom(params: {
   hostName: string;
   selectedCategories: CategoryId[];
   unlockedByHost: CategoryId[];
   existingCodes: string[];
   themeId?: string;
+  partyMode?: boolean;
 }): { room: GameRoom; hostPlayer: Player } {
   const code = generateRoomCode(params.existingCodes);
   const hostPlayer = createPlayer(params.hostName, { isHost: true, existingCount: 0 });
   const now = Date.now();
 
-  const safeCategories = filterAllowedCategories(
-    params.selectedCategories,
-    params.unlockedByHost
-  );
+  const safeCategories = params.partyMode
+    ? getPartyModeCategories(1, params.unlockedByHost)
+    : filterAllowedCategories(params.selectedCategories, params.unlockedByHost);
 
   const room: GameRoom = {
     code,
@@ -115,6 +165,7 @@ export function createRoom(params: {
     hostId: hostPlayer.id,
     themeId: params.themeId || 'midnight',
     selectedCategories: safeCategories.length > 0 ? safeCategories : ['food-drink'],
+    partyMode: Boolean(params.partyMode),
     unlockedByHost: [...params.unlockedByHost],
     players: [hostPlayer],
     protagonistOrder: [hostPlayer.id],
@@ -218,15 +269,15 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
   const safeOrder = order.length > 0 ? order : room.players.map((p) => p.id);
 
   const isFirstRound = room.round === null;
+  const nextRoundNumber = isFirstRound ? 1 : room.round!.roundNumber + 1;
   const nextIndex = isFirstRound
     ? 0
     : (room.currentProtagonistIndex + 1) % safeOrder.length;
 
   const protagonistId = safeOrder[nextIndex];
-  const safeCategories = filterAllowedCategories(
-    room.selectedCategories,
-    room.unlockedByHost
-  );
+  const safeCategories = room.partyMode
+    ? getPartyModeCategories(nextRoundNumber, room.unlockedByHost, deck)
+    : filterAllowedCategories(room.selectedCategories, room.unlockedByHost);
   const drawn = drawCards(
     deck,
     safeCategories.length > 0 ? safeCategories : ['food-drink'],
@@ -237,7 +288,7 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
   const drawnIds = drawn.map((c) => c.id);
 
   const nextRound: GameRound = {
-    roundNumber: isFirstRound ? 1 : room.round!.roundNumber + 1,
+    roundNumber: nextRoundNumber,
     protagonistId,
     participantCountAtStart: room.players.length,
     cardIds: drawnIds,
@@ -253,6 +304,7 @@ export function startNewRound(room: GameRoom, deck: Card[]): GameRoom {
 
   return {
     ...room,
+    selectedCategories: room.partyMode ? safeCategories : room.selectedCategories,
     protagonistOrder: safeOrder,
     currentProtagonistIndex: nextIndex,
     phase: 'protagonist_ranking',

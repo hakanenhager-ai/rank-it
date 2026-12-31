@@ -104,6 +104,7 @@ export interface GameRoom {
   hostId: string;
   themeId?: string;
   selectedCategories: CategoryId[];
+  partyMode?: boolean;
   unlockedByHost: CategoryId[]; // Host's unlocked premium packs shared with whole room
   players: Player[];
   protagonistOrder: string[]; // player IDs in rotation order
