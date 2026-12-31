@@ -14,13 +14,14 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { t } from '@/i18n';
+import { getLocalizedText, t } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { GameRoom, Language } from '@/types/game';
+import { Card, GameRoom, Language } from '@/types/game';
 
 interface ShareQrViewProps {
   room: GameRoom;
   activePlayerId: string;
+  deck: Card[];
   language: Language;
   onRevealNow: () => void;
   onSimulatePlayer: () => void;
@@ -31,6 +32,7 @@ interface ShareQrViewProps {
 export function ShareQrView({
   room,
   activePlayerId,
+  deck,
   language,
   onRevealNow,
   onSimulatePlayer,
@@ -66,6 +68,48 @@ export function ShareQrView({
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4">
       <div className="space-y-4">
+        {/* 0. Protagonist's locked ranking preview at the top */}
+        {round.protagonistRanking && (
+          <div className="glass-panel rounded-3xl p-4 sm:p-5">
+            <p
+              style={{ color: 'var(--t-text-muted)' }}
+              className="mb-2 px-1 text-[10px] font-bold uppercase tracking-wider"
+            >
+              {t(language, 'yourLockedOrder')}
+            </p>
+            <div className="space-y-1.5">
+              {round.protagonistRanking.map((cardId, i) => {
+                const card = deck.find((c) => c.id === cardId);
+                if (!card) return null;
+                return (
+                  <div
+                    key={cardId}
+                    style={{
+                      borderColor: 'var(--t-border)',
+                      backgroundColor: 'var(--t-surface-muted)',
+                      color: 'var(--t-text)',
+                    }}
+                    className="flex items-center gap-2.5 rounded-2xl border px-3 py-2"
+                  >
+                    <span
+                      style={{
+                        backgroundColor: 'var(--t-surface-elevated)',
+                        color: 'var(--t-text)',
+                      }}
+                      className="theme-font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black"
+                    >
+                      #{i + 1}
+                    </span>
+                    <span className="text-sm font-semibold">
+                      {getLocalizedText(card.text, language)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* 1. Live Guess Tracker */}
         <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -120,7 +164,7 @@ export function ShareQrView({
             />
           </div>
 
-          <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {room.players.map((p) => {
               const isProt = p.id === round.protagonistId;
               const hasGuessed = Boolean(round.guesses[p.id]);

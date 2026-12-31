@@ -225,6 +225,7 @@ export function GameApp() {
             <ShareQrView
               room={room}
               activePlayerId={activePlayerId}
+              deck={store.deck}
               language={language}
               onRevealNow={store.startReveal}
               onSimulatePlayer={() => store.simulateNewPlayer()}

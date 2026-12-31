@@ -175,7 +175,7 @@ export function LobbyView({
               </button>
             </div>
 
-            <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {room.players.map((p) => {
                 const isYou = p.id === activePlayerId;
                 return (

@@ -57,7 +57,77 @@ export function RevealView({
   }, [deck]);
 
   const activeGuess = round.guesses[activePlayerId];
-  const standings = useMemo(() => getStandings(room.players), [room.players]);
+
+  // Trickle points out live as each card slot is flipped face-up (never before!)
+  const { livePlayers, liveDetails } = useMemo(() => {
+    const answer = round.protagonistRanking ?? [];
+    const revealed = round.revealedSlots;
+    const participantCount = round.participantCountAtStart ?? room.players.length;
+    const twoParticipantRound = participantCount === 2;
+
+    const details: Record<
+      string,
+      {
+        matchedSoFar: number;
+        pointsSoFar: number;
+        perfectBonusSoFar: number;
+        isRanker: boolean;
+        twoParticipantRule: boolean;
+      }
+    > = {};
+
+    let bestGuesserPts = 0;
+
+    for (const p of room.players) {
+      if (p.id === round.protagonistId) continue;
+      const guess = round.guesses[p.id];
+      if (!guess) continue;
+
+      let matchedSoFar = 0;
+      for (const slotIdx of revealed) {
+        if (guess.ranking[slotIdx] === answer[slotIdx]) {
+          matchedSoFar++;
+        }
+      }
+      const perfectBonusSoFar =
+        allRevealed && matchedSoFar === 5 ? PERFECT_MATCH_BONUS : 0;
+      const pointsSoFar = matchedSoFar + perfectBonusSoFar;
+      if (pointsSoFar > bestGuesserPts) {
+        bestGuesserPts = pointsSoFar;
+      }
+      details[p.id] = {
+        matchedSoFar,
+        pointsSoFar,
+        perfectBonusSoFar,
+        isRanker: false,
+        twoParticipantRule: twoParticipantRound,
+      };
+    }
+
+    details[round.protagonistId] = {
+      matchedSoFar: 0,
+      pointsSoFar: twoParticipantRound ? 0 : bestGuesserPts,
+      perfectBonusSoFar: 0,
+      isRanker: true,
+      twoParticipantRule: twoParticipantRound,
+    };
+
+    const updatedPlayers = room.players.map((p) => {
+      const awardedPts = round.scoresAwarded
+        ? (round.scoreDetails[p.id]?.pointsEarned ?? 0)
+        : 0;
+      const baseScore = Math.max(0, p.score - awardedPts);
+      const earnedSoFar = details[p.id]?.pointsSoFar ?? 0;
+      return {
+        ...p,
+        score: baseScore + earnedSoFar,
+      };
+    });
+
+    return { livePlayers: updatedPlayers, liveDetails: details };
+  }, [room.players, round, allRevealed]);
+
+  const standings = useMemo(() => getStandings(livePlayers), [livePlayers]);
   const evenTurnsReached = canNameWinner(room);
 
   const handleFlipNext = () => {
@@ -234,9 +304,10 @@ export function RevealView({
 
         <div className="space-y-2">
           {standings.map(({ player, rank, isTied }) => {
-            const detail = round.scoreDetails[player.id];
+            const detail = liveDetails[player.id];
             const isProt = player.id === round.protagonistId;
             const isLeader = rank === 1 && player.score > 0 && evenTurnsReached;
+            const hasAnyFlipped = round.revealedSlots.length > 0;
 
             return (
               <div
@@ -274,13 +345,13 @@ export function RevealView({
                         </span>
                       )}
                     </div>
-                    {allRevealed && detail && (
+                    {hasAnyFlipped && detail && (
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                         <span
                           style={{ color: 'var(--t-text)' }}
                           className="font-bold"
                         >
-                          {t(language, 'roundPts', { pts: detail.pointsEarned })}
+                          {t(language, 'roundPts', { pts: detail.pointsSoFar })}
                         </span>
                         {detail.isRanker ? (
                           <span
@@ -294,10 +365,10 @@ export function RevealView({
                           </span>
                         ) : (
                           <span style={{ color: 'var(--t-text-muted)' }}>
-                            ({detail.correctPositions}/5)
+                            ({detail.matchedSoFar}/{round.revealedSlots.length})
                           </span>
                         )}
-                        {detail.perfectBonus > 0 && (
+                        {detail.perfectBonusSoFar > 0 && (
                           <span
                             style={{
                               backgroundColor: 'var(--t-accent-bg)',
