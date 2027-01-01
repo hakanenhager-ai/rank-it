@@ -1,9 +1,10 @@
 'use client';
 
-import { ArrowRight, Crown, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { t } from '@/i18n';
 import { Language } from '@/types/game';
 import { ThemeDefinition } from '@/types/theme';
+import { RankItLogo } from './RankItLogo';
 import { ThemeSelector } from './ThemeSelector';
 
 interface WelcomeViewProps {
@@ -36,19 +37,12 @@ export function WelcomeView({
       <div className="glass-panel p-5 sm:p-7">
         {/* Hero */}
         <div className="mb-6 text-center">
-          <div
-            style={{
-              backgroundColor: 'var(--t-accent-bg)',
-              color: 'var(--t-accent-text)',
-            }}
-            className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider"
-          >
-            <Crown className="h-3.5 w-3.5" />
-            Rank-it!
+          <div className="mb-3 flex justify-center">
+            <RankItLogo variant="hero" uppercase={activeTheme.uppercaseTitle} />
           </div>
           <h1
             style={{ color: 'var(--t-text)' }}
-            className="theme-font-display text-3xl font-black tracking-tight sm:text-4xl"
+            className="theme-font-display text-2xl font-black tracking-tight sm:text-3xl"
           >
             {t(language, 'welcomeTitle')}
           </h1>

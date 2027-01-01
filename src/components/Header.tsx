@@ -1,10 +1,11 @@
 'use client';
 
-import { Cloud, CloudOff, Crown, HelpCircle, LogOut, Settings2 } from 'lucide-react';
+import { Cloud, CloudOff, HelpCircle, LogOut, Settings2 } from 'lucide-react';
 import { t } from '@/i18n';
 import { Language } from '@/types/game';
 import { ThemeDefinition } from '@/types/theme';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { RankItLogo } from './RankItLogo';
 
 interface HeaderProps {
   language: Language;
@@ -80,33 +81,19 @@ export function Header({
               )}
             </div>
           ) : (
-            <>
-              {isMidnight && (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 via-violet-500 to-amber-400 shadow-lg shadow-pink-500/20">
-                  <Crown className="h-5 w-5 text-white" />
-                </div>
-              )}
-              <div className="min-w-0">
+            <div className="flex min-w-0 flex-col items-start">
+              <RankItLogo variant="compact" uppercase={theme.uppercaseTitle} />
+              {roomCode && (
                 <p
-                  style={{ fontFamily: 'var(--t-font-display)' }}
-                  className="truncate text-base font-black tracking-tight sm:text-lg"
+                  style={{
+                    color: isMidnight ? '#6ee7b7' : 'var(--t-text-muted)',
+                  }}
+                  className="text-[11px] font-bold leading-none tracking-wider"
                 >
-                  {theme.uppercaseTitle
-                    ? t(language, 'appName').toUpperCase()
-                    : t(language, 'appName')}
+                  {t(language, 'roomLabel')}: #{roomCode}
                 </p>
-                {roomCode && (
-                  <p
-                    style={{
-                      color: isMidnight ? '#6ee7b7' : 'var(--t-text-muted)',
-                    }}
-                    className="text-[11px] font-bold tracking-wider"
-                  >
-                    {t(language, 'roomLabel')}: #{roomCode}
-                  </p>
-                )}
-              </div>
-            </>
+              )}
+            </div>
           )}
         </div>
 
