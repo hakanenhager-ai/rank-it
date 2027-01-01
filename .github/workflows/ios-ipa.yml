@@ -1,0 +1,117 @@
+name: Build & Upload iOS IPA (TestFlight)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Add & Sync Capacitor iOS
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Configure Xcode version & bundle icon (if present)
+        run: |
+          if [ -f "store-assets/app-icon-1024x1024.png" ]; then
+            cp store-assets/app-icon-1024x1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png || true
+          fi
+
+      - name: Import Distribution Certificate & API Key (if configured)
+        env:
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        run: |
+          if [ -n "$IOS_DIST_CERT_P12_BASE64" ]; then
+            KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+            KEYCHAIN_PASSWORD=$(openssl rand -base64 16)
+            security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+            echo "$IOS_DIST_CERT_P12_BASE64" | base64 --decode > $RUNNER_TEMP/dist.p12
+            security import $RUNNER_TEMP/dist.p12 -P "$IOS_DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security list-keychain -d user -s "$KEYCHAIN_PATH"
+            security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          fi
+          if [ -n "$APP_STORE_CONNECT_API_KEY_P8" ] && [ -n "$APP_STORE_CONNECT_API_KEY_ID" ]; then
+            mkdir -p $RUNNER_TEMP/private_keys
+            echo "$APP_STORE_CONNECT_API_KEY_P8" > $RUNNER_TEMP/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8
+          fi
+
+      - name: Archive & Export iOS IPA (or unsigned build if secrets not set)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          WORKSPACE_OR_PROJ=""
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            WORKSPACE_OR_PROJ="-workspace ios/App/App.xcworkspace"
+          else
+            WORKSPACE_OR_PROJ="-project ios/App/App.xcodeproj"
+          fi
+
+          if [ -n "$APPLE_TEAM_ID" ] && [ -n "$APP_STORE_CONNECT_API_KEY_ID" ] && [ -n "$APP_STORE_CONNECT_ISSUER_ID" ]; then
+            xcodebuild $WORKSPACE_OR_PROJ \
+              -scheme App \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath $RUNNER_TEMP/RankIt.xcarchive \
+              DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+              MARKETING_VERSION="1.3" \
+              CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$RUNNER_TEMP/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8" \
+              -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+              -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+              archive
+
+            cat > $RUNNER_TEMP/ExportOptions.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key>
+  <string>app-store-connect</string>
+  <key>teamID</key>
+  <string>${APPLE_TEAM_ID}</string>
+  <key>destination</key>
+  <string>upload</string>
+</dict>
+</plist>
+EOF
+
+            xcodebuild -exportArchive \
+              -archivePath $RUNNER_TEMP/RankIt.xcarchive \
+              -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist \
+              -exportPath $RUNNER_TEMP/ipa \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$RUNNER_TEMP/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8" \
+              -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+              -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          else
+            echo "App Store Connect secrets not configured yet — running unsigned simulator/generic build check."
+            xcodebuild $WORKSPACE_OR_PROJ \
+              -scheme App \
+              -configuration Release \
+              -sdk iphonesimulator \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          fi
