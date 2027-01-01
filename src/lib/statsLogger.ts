@@ -20,19 +20,32 @@ export const statsLogger = {
     if (!supabase) return;
 
     try {
-      await supabase.from('room_stats').upsert(
-        {
-          room_key: getRoomKey(room),
-          room_code: room.code,
-          theme_id: room.themeId || 'midnight',
-          player_count: getRealPlayerCount(room),
-          rounds_played: room.round?.roundNumber ?? 0,
-          selected_categories: room.selectedCategories,
-          created_at: new Date(room.createdAt).toISOString(),
-          last_active_at: new Date(room.updatedAt || Date.now()).toISOString(),
-        },
-        { onConflict: 'room_key' }
-      );
+      const { error } = await supabase.rpc('upsert_room_stats', {
+        p_room_key: getRoomKey(room),
+        p_room_code: room.code,
+        p_theme_id: room.themeId || 'midnight',
+        p_player_count: getRealPlayerCount(room),
+        p_rounds_played: room.round?.roundNumber ?? 0,
+        p_selected_categories: room.selectedCategories,
+        p_created_at: new Date(room.createdAt).toISOString(),
+        p_last_active_at: new Date(room.updatedAt || Date.now()).toISOString(),
+      });
+      if (error) {
+        // Fallback if RPC has not been applied in Supabase yet
+        await supabase.from('room_stats').upsert(
+          {
+            room_key: getRoomKey(room),
+            room_code: room.code,
+            theme_id: room.themeId || 'midnight',
+            player_count: getRealPlayerCount(room),
+            rounds_played: room.round?.roundNumber ?? 0,
+            selected_categories: room.selectedCategories,
+            created_at: new Date(room.createdAt).toISOString(),
+            last_active_at: new Date(room.updatedAt || Date.now()).toISOString(),
+          },
+          { onConflict: 'room_key' }
+        );
+      }
     } catch {
       // ignore telemetry errors so gameplay is never affected
     }
