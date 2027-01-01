@@ -4,6 +4,7 @@ import { Check, Lock, Unlock } from 'lucide-react';
 import { CATEGORIES, FREE_CATEGORY_IDS } from '@/data/categories';
 import { getLocalizedText, t } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { FREE_CARDS_PER_CATEGORY, hasPremiumUnlocked } from '@/lib/deck';
 import { CategoryId, Language } from '@/types/game';
 import { CategoryIcon } from './Icons';
 
@@ -28,6 +29,7 @@ export function CategoryPicker({
   deckCounts,
   monochromeTheme = false,
 }: CategoryPickerProps) {
+  const hasPremium = hasPremiumUnlocked(unlockedCategories);
   const toggleCategory = (catId: CategoryId, isLocked: boolean) => {
     if (isLocked) {
       onRequestUnlock(catId);
@@ -152,21 +154,26 @@ export function CategoryPicker({
                   {getLocalizedText(cat.description, language)}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                  <span className="whitespace-nowrap opacity-65">
-                    {t(language, 'cardsCount', { count: cardCount })}
+                  <span className="whitespace-nowrap opacity-75">
+                    {!cat.isPremium && !hasPremium
+                      ? t(language, 'freeCardsOfTotal', {
+                          free: Math.min(cardCount, FREE_CARDS_PER_CATEGORY),
+                          total: cardCount,
+                        })
+                      : t(language, 'cardsCount', { count: cardCount })}
                   </span>
                   {!isUnlocked ? (
                     <span
                       style={{
-                        backgroundColor: 'var(--t-surface-elevated)',
-                        color: 'var(--t-text)',
+                        backgroundColor: 'var(--t-accent-bg)',
+                        color: 'var(--t-accent-text)',
                       }}
-                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5"
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 font-bold"
                     >
                       <Lock className="h-2.5 w-2.5" />
-                      {t(language, 'lockedBadge')}
+                      Premium
                     </span>
-                  ) : cat.isPremium ? (
+                  ) : cat.isPremium || hasPremium ? (
                     <span
                       style={{
                         backgroundColor: 'var(--t-accent-bg)',
