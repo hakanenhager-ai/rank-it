@@ -172,6 +172,36 @@ export function filterAllowedCategories(
   return categories.filter((catId) => !isAdultCategory(catId) || unlocked.has(catId));
 }
 
+export const FREE_CARDS_PER_CATEGORY = 15;
+
+export function hasPremiumUnlocked(unlockedByHost: CategoryId[] = []): boolean {
+  return unlockedByHost.includes('spicy-sex') || unlockedByHost.includes('custom');
+}
+
+export function getPlayableCards(
+  deck: Card[],
+  unlockedByHost: CategoryId[] = []
+): Card[] {
+  const isPremium = hasPremiumUnlocked(unlockedByHost);
+  if (isPremium) {
+    return deck.filter(
+      (c) => !isAdultCategory(c.category) || unlockedByHost.includes(c.category)
+    );
+  }
+
+  const perCategoryCount = new Map<CategoryId, number>();
+  const playable: Card[] = [];
+  for (const card of deck) {
+    if (isAdultCategory(card.category) || card.category === 'custom') continue;
+    const count = perCategoryCount.get(card.category) ?? 0;
+    if (count < FREE_CARDS_PER_CATEGORY) {
+      playable.push(card);
+      perCategoryCount.set(card.category, count + 1);
+    }
+  }
+  return playable;
+}
+
 export function drawCards(
   deck: Card[],
   categories: CategoryId[],
@@ -183,12 +213,8 @@ export function drawCards(
   const allowedCategories = new Set(safeCategories);
   const exclude = new Set(excludeIds);
 
-  // Never deal adultOnly cards unless their category is explicitly unlocked for the room
-  const inCategory = deck.filter(
-    (c) =>
-      allowedCategories.has(c.category) &&
-      (!isAdultCategory(c.category) || unlockedByHost.includes(c.category))
-  );
+  const playable = getPlayableCards(deck, unlockedByHost);
+  const inCategory = playable.filter((c) => allowedCategories.has(c.category));
   let candidates = inCategory.filter((c) => !exclude.has(c.id));
 
   // If the pool runs out of unused cards, recycle from the selected categories

@@ -4,7 +4,7 @@ import {
   FREE_CATEGORY_IDS,
   isAdultCategory,
 } from '@/data/categories';
-import { DEFAULT_CARDS, drawCards } from '@/lib/deck';
+import { DEFAULT_CARDS, drawCards, FREE_CARDS_PER_CATEGORY, getPlayableCards } from '@/lib/deck';
 import { createRoom, startNewRound, swapCardInRound } from '@/lib/gameEngine';
 import { migrateCategoryList, migratePreferences, migrateRoom } from '@/lib/migration';
 import { GameRoom, SUPPORTED_LANGUAGES } from '@/types/game';
@@ -117,5 +117,17 @@ describe('Part A: Content, Categories & 18+ Lock', () => {
     const migrated = migrateRoom(legacyRoom);
     expect(migrated.unlockedByHost).toEqual([]);
     expect(migrated.selectedCategories).toEqual(['food-drink']);
+  });
+
+  it('limits free players to 15 cards per standard category (85 locked) and unlocks all 100 for Premium', () => {
+    const freePool = getPlayableCards(DEFAULT_CARDS, []);
+    const foodFree = freePool.filter((c) => c.category === 'food-drink');
+    expect(foodFree).toHaveLength(FREE_CARDS_PER_CATEGORY);
+    expect(freePool.some((c) => c.category === 'spicy-sex')).toBe(false);
+
+    const premiumPool = getPlayableCards(DEFAULT_CARDS, ['spicy-sex', 'custom']);
+    const foodPremium = premiumPool.filter((c) => c.category === 'food-drink');
+    expect(foodPremium).toHaveLength(100);
+    expect(premiumPool.filter((c) => c.category === 'spicy-sex')).toHaveLength(100);
   });
 });

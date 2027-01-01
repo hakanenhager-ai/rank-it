@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@/hooks/useGameStore';
 import { useThemeManager } from '@/hooks/useThemeManager';
+import { hasPremiumUnlocked } from '@/lib/deck';
 import { normalizeRoomCode } from '@/lib/gameEngine';
 import { hasCompletedThemeOnboarding, markThemeOnboardingDone } from '@/lib/themeStorage';
 import { CategoryId } from '@/types/game';
@@ -23,6 +24,7 @@ import { WelcomeView } from './WelcomeView';
 
 export function GameApp() {
   const store = useGameStore();
+  const showLocalSim = process.env.NODE_ENV !== 'production';
   const [adminOpen, setAdminOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -181,7 +183,7 @@ export function GameApp() {
               activeTheme={themeMgr.activeTheme}
               onHostRoom={store.hostRoom}
               onJoinRoom={handleJoinRoom}
-              onRequestUnlock={(catId) => setUnlockModalCat(catId)}
+              onRequestUnlock={() => setPremiumOpen(true)}
               onOpenCustomManager={() => setCustomModalOpen(true)}
               onOpenPremium={() => setPremiumOpen(true)}
             />
@@ -192,9 +194,9 @@ export function GameApp() {
             activePlayerId={activePlayerId}
             language={language}
             onStartRound={store.startRound}
-            onSimulatePlayer={() => store.simulateNewPlayer()}
+            onSimulatePlayer={showLocalSim ? () => store.simulateNewPlayer() : undefined}
             onRemovePlayer={store.removePlayer}
-            onRequestUnlock={(catId) => setUnlockModalCat(catId)}
+            onRequestUnlock={() => setPremiumOpen(true)}
           />
         ) : room.phase === 'protagonist_ranking' ? (
           !isProtagonist && room.round?.cardsConfirmed ? (
@@ -228,7 +230,7 @@ export function GameApp() {
               deck={store.deck}
               language={language}
               onRevealNow={store.startReveal}
-              onSimulatePlayer={() => store.simulateNewPlayer()}
+              onSimulatePlayer={showLocalSim ? () => store.simulateNewPlayer() : undefined}
               onSwitchToPlayer={store.switchActivePlayer}
               onRemovePlayer={store.removePlayer}
             />
@@ -256,8 +258,8 @@ export function GameApp() {
         )}
       </main>
 
-      {/* Local Multiplayer Simulator Bar (visible inside a room) */}
-      {room && activePlayerId && (
+      {/* Local Multiplayer Simulator Bar (dev only, hidden in production) */}
+      {showLocalSim && room && activePlayerId && (
         <SimPlayerBar
           room={room}
           activePlayerId={activePlayerId}
@@ -325,6 +327,11 @@ export function GameApp() {
       <PremiumModal
         open={premiumOpen}
         language={language}
+        isPremium={hasPremiumUnlocked(preferences.unlockedCategories)}
+        onPremiumUnlocked={async () => {
+          await store.toggleUnlockedCategory('spicy-sex', true);
+          await store.toggleUnlockedCategory('custom', true);
+        }}
         onClose={() => setPremiumOpen(false)}
       />
     </div>

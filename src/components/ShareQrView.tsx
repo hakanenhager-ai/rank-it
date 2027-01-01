@@ -24,7 +24,7 @@ interface ShareQrViewProps {
   deck: Card[];
   language: Language;
   onRevealNow: () => void;
-  onSimulatePlayer: () => void;
+  onSimulatePlayer?: () => void;
   onSwitchToPlayer: (playerId: string) => void;
   onRemovePlayer: (playerId: string) => void;
 }
@@ -135,19 +135,21 @@ export function ShareQrView({
               </h3>
             </div>
 
-            <button
-              type="button"
-              onClick={onSimulatePlayer}
-              style={{
-                borderColor: 'var(--t-border)',
-                backgroundColor: 'var(--t-surface-muted)',
-                color: 'var(--t-text)',
-              }}
-              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition hover:opacity-80"
-            >
-              <UserPlus className="h-3 w-3" />
-              {t(language, 'simAddPlayer')}
-            </button>
+            {onSimulatePlayer && (
+              <button
+                type="button"
+                onClick={onSimulatePlayer}
+                style={{
+                  borderColor: 'var(--t-border)',
+                  backgroundColor: 'var(--t-surface-muted)',
+                  color: 'var(--t-text)',
+                }}
+                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition hover:opacity-80"
+              >
+                <UserPlus className="h-3 w-3" />
+                {t(language, 'simAddPlayer')}
+              </button>
+            )}
           </div>
 
           {/* Progress bar */}

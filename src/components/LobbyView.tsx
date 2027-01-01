@@ -23,7 +23,7 @@ interface LobbyViewProps {
   activePlayerId: string;
   language: Language;
   onStartRound: () => void;
-  onSimulatePlayer: () => void;
+  onSimulatePlayer?: () => void;
   onRemovePlayer: (playerId: string) => void;
   onRequestUnlock: (catId: CategoryId) => void;
 }
@@ -165,14 +165,16 @@ export function LobbyView({
               <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-white sm:text-base">
                 {t(language, 'playersInRoom', { count: room.players.length })}
               </h3>
-              <button
-                type="button"
-                onClick={onSimulatePlayer}
-                className="inline-flex items-center gap-1 rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-1 text-[11px] font-bold text-violet-100 transition hover:bg-violet-500/25 active:scale-95"
-              >
-                <UserPlus className="h-3 w-3" />
-                {t(language, 'simAddPlayer')}
-              </button>
+              {onSimulatePlayer && (
+                <button
+                  type="button"
+                  onClick={onSimulatePlayer}
+                  className="inline-flex items-center gap-1 rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-1 text-[11px] font-bold text-violet-100 transition hover:bg-violet-500/25 active:scale-95"
+                >
+                  <UserPlus className="h-3 w-3" />
+                  {t(language, 'simAddPlayer')}
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

@@ -110,6 +110,6 @@ No login or account is required to test Rank-it!.
 To test a complete multiplayer round:
 1. Open the app, choose a theme, and tap "Create Game" with any display name (e.g. "Host").
 2. Note the 4-character Room Code shown at the top.
-3. Either open https://rank-it-mu.vercel.app in a browser on a second device/tab and tap "Join Game" with that Room Code, OR tap the "Test Mode / + Sim" button at the bottom of the screen to add a simulated player.
+3. Open https://rank-it-mu.vercel.app in a browser on a second device/tab and tap "Join Game" with that Room Code.
 4. Confirm the 5 cards, drag/reorder them from #1 to #5, lock the ranking, submit a guess for the other player, and flip the cards on the Reveal screen.
 ```
