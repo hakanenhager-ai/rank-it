@@ -155,8 +155,8 @@ export const PUBLIC_THEMES: ThemeDefinition[] = [
       focusRing: '#0F7470',
       fontDisplay: '"Shrikhand", Georgia, serif',
       fontBody: '"Outfit", ui-sans-serif, system-ui, sans-serif',
-      rankColors: ['#7A2415', '#B93714', '#EE7D1B', '#F7B02C', '#0F7470'],
-      rankTextColors: ['#FFDF9E', '#FFFFFF', '#3B1A10', '#3B1A10', '#FFFFFF'],
+      rankColors: ['#0F7470', '#F7B02C', '#EE7D1B', '#B93714', '#7A2415'],
+      rankTextColors: ['#FFFFFF', '#3B1A10', '#3B1A10', '#FFFFFF', '#FFDF9E'],
     },
   },
   {

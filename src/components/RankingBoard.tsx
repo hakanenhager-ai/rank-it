@@ -1199,10 +1199,11 @@ export function RankingBoard({
               reorder(activeIdx, activeIdx - 1);
               setSelectedIndex(Math.max(0, activeIdx - 1));
             }}
-            className="flex h-11 w-16 items-center justify-center bg-[#141414] text-white disabled:opacity-25"
+            style={{ backgroundColor: '#141414', color: '#ffffff' }}
+            className="flex h-11 w-16 items-center justify-center disabled:opacity-25"
             aria-label="Move left"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5" style={{ color: '#ffffff' }} />
           </button>
           <button
             type="button"
@@ -1211,10 +1212,11 @@ export function RankingBoard({
               reorder(activeIdx, activeIdx + 1);
               setSelectedIndex(Math.min(cards.length - 1, activeIdx + 1));
             }}
-            className="flex h-11 w-16 items-center justify-center bg-[#141414] text-white disabled:opacity-25"
+            style={{ backgroundColor: '#141414', color: '#ffffff' }}
+            className="flex h-11 w-16 items-center justify-center disabled:opacity-25"
             aria-label="Move right"
           >
-            <ArrowRight className="h-5 w-5" />
+            <ArrowRight className="h-5 w-5" style={{ color: '#ffffff' }} />
           </button>
         </div>
         {renderBottomScale()}

@@ -165,6 +165,20 @@ export function AdminImportModal({
         className="glass-panel animate-pop-in relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            borderColor: 'var(--t-border)',
+            backgroundColor: 'var(--t-surface-muted)',
+            color: 'var(--t-text)',
+          }}
+          className="sticky top-0 z-20 float-right ml-2 rounded-full border p-2 shadow-sm transition hover:opacity-80"
+          aria-label={t(language, 'close')}
+        >
+          <X className="h-4 w-4" />
+        </button>
+
         {/* Theme Selector Section */}
         {themeSection && (
           <div
