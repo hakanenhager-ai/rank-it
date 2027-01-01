@@ -1,6 +1,6 @@
 'use client';
 
-import { Cloud, CloudOff, HelpCircle, LogOut, Settings2 } from 'lucide-react';
+import { Cloud, CloudOff, Crown, HelpCircle, LogOut, Settings2 } from 'lucide-react';
 import { t } from '@/i18n';
 import { Language } from '@/types/game';
 import { ThemeDefinition } from '@/types/theme';
@@ -15,6 +15,7 @@ interface HeaderProps {
   onOpenRules: () => void;
   roomCode?: string;
   isCloudEnabled?: boolean;
+  isPremium?: boolean;
   onLeaveRoom?: () => void;
 }
 
@@ -26,6 +27,7 @@ export function Header({
   onOpenRules,
   roomCode,
   isCloudEnabled = false,
+  isPremium = false,
   onLeaveRoom,
 }: HeaderProps) {
   const isMidnight = theme.layoutVariant === 'midnight';
@@ -65,12 +67,20 @@ export function Header({
         <div className="flex min-w-0 items-center gap-2.5">
           {hasBrandLogo ? (
             <div className="flex flex-col items-start gap-0.5 bg-white py-0.5 pr-2">
-              {/* Unmodified logo on white background with clear space */}
-              <img
-                src={theme.brandLogoUrl}
-                alt={theme.brandLogoAlt || 'Brand'}
-                className="h-6 w-auto object-contain sm:h-7"
-              />
+              <div className="flex items-center gap-1.5">
+                {/* Unmodified logo on white background with clear space */}
+                <img
+                  src={theme.brandLogoUrl}
+                  alt={theme.brandLogoAlt || 'Brand'}
+                  className="h-6 w-auto object-contain sm:h-7"
+                />
+                {isPremium && (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-800">
+                    <Crown className="h-2.5 w-2.5" />
+                    <span className="hidden xs:inline sm:inline">Premium</span>
+                  </span>
+                )}
+              </div>
               {roomCode && (
                 <span
                   style={{ color: 'var(--t-text-muted)' }}
@@ -82,7 +92,22 @@ export function Header({
             </div>
           ) : (
             <div className="flex min-w-0 flex-col items-start">
-              <RankItLogo variant="compact" uppercase={theme.uppercaseTitle} />
+              <div className="flex items-center gap-1.5">
+                <RankItLogo variant="compact" uppercase={theme.uppercaseTitle} />
+                {isPremium && (
+                  <span
+                    style={{
+                      backgroundColor: 'var(--t-accent-bg)',
+                      color: 'var(--t-accent-text)',
+                      borderColor: 'var(--t-border)',
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider"
+                  >
+                    <Crown className="h-2.5 w-2.5" />
+                    <span className="hidden sm:inline">Premium</span>
+                  </span>
+                )}
+              </div>
               {roomCode && (
                 <p
                   style={{

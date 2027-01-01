@@ -25,6 +25,7 @@ import { WelcomeView } from './WelcomeView';
 export function GameApp() {
   const store = useGameStore();
   const showLocalSim = process.env.NODE_ENV !== 'production';
+  const isPremium = hasPremiumUnlocked(store.preferences.unlockedCategories);
   const [adminOpen, setAdminOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -153,6 +154,7 @@ export function GameApp() {
         onOpenRules={() => setRulesOpen(true)}
         roomCode={room?.code}
         isCloudEnabled={store.isCloudEnabled}
+        isPremium={isPremium}
         onLeaveRoom={room ? store.leaveRoom : undefined}
       />
 
@@ -164,6 +166,7 @@ export function GameApp() {
               activeTheme={themeMgr.activeTheme}
               availableThemes={themeMgr.availableThemes}
               hasUnlockedHiddenThemes={themeMgr.hasUnlockedHiddenThemes}
+              isPremium={isPremium}
               onSelectTheme={handleSelectTheme}
               onUnlockThemeCode={handleUnlockThemeCode}
               onRemoveUnlockedThemes={themeMgr.removeUnlockedThemes}

@@ -247,22 +247,24 @@ export function HomeView({
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              <span className="opacity-65">{t(language, 'hostSharesPremium')}</span>
-              <button
-                type="button"
-                onClick={onOpenPremium}
-                style={{
-                  borderColor: 'var(--t-border)',
-                  backgroundColor: 'var(--t-surface-muted)',
-                  color: 'var(--t-text)',
-                }}
-                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition hover:opacity-80"
-              >
-                <Sparkles className="h-3 w-3" />
-                {t(language, 'buyPremiumBtn')}
-              </button>
-            </div>
+            {!hasPremium && (
+              <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+                <span className="opacity-65">{t(language, 'hostSharesPremium')}</span>
+                <button
+                  type="button"
+                  onClick={onOpenPremium}
+                  style={{
+                    borderColor: 'var(--t-border)',
+                    backgroundColor: 'var(--t-surface-muted)',
+                    color: 'var(--t-text)',
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition hover:opacity-80"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  {t(language, 'buyPremiumBtn')}
+                </button>
+              </div>
+            )}
 
             <button
               type="button"

@@ -12,6 +12,7 @@ interface WelcomeViewProps {
   activeTheme: ThemeDefinition;
   availableThemes: ThemeDefinition[];
   hasUnlockedHiddenThemes: boolean;
+  isPremium?: boolean;
   onSelectTheme: (themeId: string) => void;
   onUnlockThemeCode: (
     code: string
@@ -26,6 +27,7 @@ export function WelcomeView({
   activeTheme,
   availableThemes,
   hasUnlockedHiddenThemes,
+  isPremium = false,
   onSelectTheme,
   onUnlockThemeCode,
   onRemoveUnlockedThemes,
@@ -88,21 +90,23 @@ export function WelcomeView({
             <ArrowRight className="h-5 w-5" />
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenPremium}
-            style={{
-              borderColor: 'var(--t-border)',
-              borderWidth: 'var(--t-border-width)',
-              borderRadius: 'var(--t-radius-card)',
-              backgroundColor: 'var(--t-surface-muted)',
-              color: 'var(--t-text)',
-            }}
-            className="theme-font-display inline-flex items-center justify-center gap-2 px-5 py-4 text-sm font-bold transition hover:opacity-85 active:scale-[0.98]"
-          >
-            <Sparkles className="h-4 w-4" />
-            {t(language, 'buyPremiumBtn')}
-          </button>
+          {!isPremium && (
+            <button
+              type="button"
+              onClick={onOpenPremium}
+              style={{
+                borderColor: 'var(--t-border)',
+                borderWidth: 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+                backgroundColor: 'var(--t-surface-muted)',
+                color: 'var(--t-text)',
+              }}
+              className="theme-font-display inline-flex items-center justify-center gap-2 px-5 py-4 text-sm font-bold transition hover:opacity-85 active:scale-[0.98]"
+            >
+              <Sparkles className="h-4 w-4" />
+              {t(language, 'buyPremiumBtn')}
+            </button>
+          )}
         </div>
       </div>
     </div>
