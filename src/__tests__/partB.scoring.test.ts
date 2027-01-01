@@ -265,10 +265,19 @@ describe('Part B: Fair Ranker Scoring, Team Tip & Name Label', () => {
     expect(r5Premium).toContain('romance-dating');
     expect(r5Premium).toContain('provocative');
 
-    const { room } = createRoom({
+    const { room: blockedParty } = createRoom({
       hostName: 'Host',
       selectedCategories: [],
       unlockedByHost: [],
+      existingCodes: [],
+      partyMode: true,
+    });
+    expect(blockedParty.partyMode).toBe(false);
+
+    const { room } = createRoom({
+      hostName: 'Host',
+      selectedCategories: [],
+      unlockedByHost: ['spicy-sex'],
       existingCodes: [],
       partyMode: true,
     });

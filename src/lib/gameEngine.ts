@@ -154,7 +154,8 @@ export function createRoom(params: {
   const hostPlayer = createPlayer(params.hostName, { isHost: true, existingCount: 0 });
   const now = Date.now();
 
-  const safeCategories = params.partyMode
+  const allowPartyMode = Boolean(params.partyMode) && params.unlockedByHost.length > 0;
+  const safeCategories = allowPartyMode
     ? getPartyModeCategories(1, params.unlockedByHost)
     : filterAllowedCategories(params.selectedCategories, params.unlockedByHost);
 
@@ -165,7 +166,7 @@ export function createRoom(params: {
     hostId: hostPlayer.id,
     themeId: params.themeId || 'midnight',
     selectedCategories: safeCategories.length > 0 ? safeCategories : ['food-drink'],
-    partyMode: Boolean(params.partyMode),
+    partyMode: allowPartyMode,
     unlockedByHost: [...params.unlockedByHost],
     players: [hostPlayer],
     protagonistOrder: [hostPlayer.id],

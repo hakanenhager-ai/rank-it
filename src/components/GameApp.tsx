@@ -252,7 +252,6 @@ export function GameApp() {
             onFlipSlot={store.flipSlot}
             onFlipAll={store.flipAllSlots}
             onNextRound={store.startRound}
-            onOpenPremium={() => setPremiumOpen(true)}
           />
         )}
       </main>

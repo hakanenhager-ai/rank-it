@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { ArrowRight, Crown, Flame, Play, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Crown, Flame, Lock, Play, Sparkles, Users } from 'lucide-react';
 import { FREE_CATEGORY_IDS } from '@/data/categories';
 import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -43,6 +43,8 @@ export function HomeView({
   const [roomCode, setRoomCode] = useState(initialJoinCode);
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(FREE_CATEGORY_IDS);
   const [partyMode, setPartyMode] = useState(false);
+  const hasPremium = unlockedCategories.length > 0;
+  const effectivePartyMode = hasPremium && partyMode;
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -96,7 +98,7 @@ export function HomeView({
     const validSelected = selectedCategories.filter(
       (id) => FREE_CATEGORY_IDS.includes(id) || unlockedCategories.includes(id)
     );
-    if (!partyMode && validSelected.length === 0) {
+    if (!effectivePartyMode && validSelected.length === 0) {
       setError(t(language, 'needCategoryError'));
       return;
     }
@@ -104,13 +106,13 @@ export function HomeView({
       (sum, catId) => sum + (deckCounts[catId] ?? 0),
       0
     );
-    if (!partyMode && totalAvailableCards < 5) {
+    if (!effectivePartyMode && totalAvailableCards < 5) {
       setError(t(language, 'needMoreCardsError', { count: totalAvailableCards }));
       return;
     }
     setIsSubmitting(true);
     try {
-      await onHostRoom(name.trim(), validSelected, activeTheme.id, partyMode);
+      await onHostRoom(name.trim(), validSelected, activeTheme.id, effectivePartyMode);
     } finally {
       setIsSubmitting(false);
     }
@@ -232,73 +234,7 @@ export function HomeView({
               )}
             </div>
 
-            <button
-              type="button"
-              role="switch"
-              aria-checked={partyMode}
-              onClick={() => setPartyMode((prev) => !prev)}
-              style={{
-                borderColor: partyMode ? 'var(--t-primary-bg)' : 'var(--t-border)',
-                borderWidth: partyMode ? '2px' : 'var(--t-border-width)',
-                borderRadius: 'var(--t-radius-card)',
-                backgroundColor: partyMode ? 'var(--t-accent-bg)' : 'var(--t-surface-elevated)',
-                color: 'var(--t-text)',
-              }}
-              className="flex w-full items-center justify-between gap-3 p-3.5 text-left transition active:scale-[0.99]"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <div
-                  style={{
-                    background: partyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
-                    color: partyMode ? 'var(--t-primary-text)' : 'var(--t-text)',
-                  }}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition"
-                >
-                  <Flame className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-extrabold">
-                      {t(language, 'partyModeTitle')}
-                    </span>
-                    <span
-                      style={{
-                        backgroundColor: partyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
-                        color: partyMode ? 'var(--t-primary-text)' : 'var(--t-text-muted)',
-                      }}
-                      className="rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
-                    >
-                      {t(language, 'partyModeAutoBadge')}
-                    </span>
-                  </div>
-                  <p
-                    style={{ color: 'var(--t-text-muted)' }}
-                    className="mt-0.5 text-xs leading-snug"
-                  >
-                    {t(language, 'partyModeDesc')}
-                  </p>
-                </div>
-              </div>
-              <div
-                style={{
-                  background: partyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
-                  borderColor: 'var(--t-border)',
-                }}
-                className="relative h-6 w-11 shrink-0 rounded-full border transition"
-              >
-                <span
-                  style={{
-                    backgroundColor: partyMode ? 'var(--t-primary-text)' : 'var(--t-text-muted)',
-                  }}
-                  className={cn(
-                    'absolute top-0.5 h-4 w-4 rounded-full transition-transform',
-                    partyMode ? 'translate-x-5' : 'translate-x-0.5'
-                  )}
-                />
-              </div>
-            </button>
-
-            <div className={cn('transition-opacity', partyMode && 'pointer-events-none opacity-45')}>
+            <div className={cn('transition-opacity', effectivePartyMode && 'pointer-events-none opacity-45')}>
               <CategoryPicker
                 language={language}
                 selected={selectedCategories}
@@ -327,6 +263,83 @@ export function HomeView({
                 {t(language, 'buyPremiumBtn')}
               </button>
             </div>
+
+            <button
+              type="button"
+              role={hasPremium ? 'switch' : undefined}
+              aria-checked={hasPremium ? effectivePartyMode : undefined}
+              onClick={() => {
+                if (!hasPremium) {
+                  onOpenPremium();
+                  return;
+                }
+                setPartyMode((prev) => !prev);
+              }}
+              style={{
+                borderColor: effectivePartyMode ? 'var(--t-primary-bg)' : 'var(--t-border)',
+                borderWidth: effectivePartyMode ? '2px' : 'var(--t-border-width)',
+                borderRadius: 'var(--t-radius-card)',
+                backgroundColor: effectivePartyMode ? 'var(--t-accent-bg)' : 'var(--t-surface-elevated)',
+                color: 'var(--t-text)',
+              }}
+              className="flex w-full items-center justify-between gap-3 p-3.5 text-left transition active:scale-[0.99]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  style={{
+                    background: effectivePartyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
+                    color: effectivePartyMode ? 'var(--t-primary-text)' : 'var(--t-text)',
+                  }}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition"
+                >
+                  <Flame className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold">
+                      {t(language, 'partyModeTitle')}
+                    </span>
+                    <span
+                      style={{
+                        backgroundColor: effectivePartyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
+                        color: effectivePartyMode ? 'var(--t-primary-text)' : 'var(--t-text-muted)',
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
+                    >
+                      {!hasPremium && <Lock className="h-2.5 w-2.5" />}
+                      {hasPremium ? t(language, 'partyModeAutoBadge') : 'Premium'}
+                    </span>
+                  </div>
+                  <p
+                    style={{ color: 'var(--t-text-muted)' }}
+                    className="mt-0.5 text-xs leading-snug"
+                  >
+                    {t(language, 'partyModeDesc')}
+                  </p>
+                </div>
+              </div>
+              {hasPremium ? (
+                <div
+                  style={{
+                    background: effectivePartyMode ? 'var(--t-primary-bg)' : 'var(--t-surface-muted)',
+                    borderColor: 'var(--t-border)',
+                  }}
+                  className="relative h-6 w-11 shrink-0 rounded-full border transition"
+                >
+                  <span
+                    style={{
+                      backgroundColor: effectivePartyMode ? 'var(--t-primary-text)' : 'var(--t-text-muted)',
+                    }}
+                    className={cn(
+                      'absolute top-0.5 h-4 w-4 rounded-full transition-transform',
+                      effectivePartyMode ? 'translate-x-5' : 'translate-x-0.5'
+                    )}
+                  />
+                </div>
+              ) : (
+                <Lock className="h-4 w-4 shrink-0 opacity-60" />
+              )}
+            </button>
 
             {error && (
               <div
