@@ -27,12 +27,16 @@ workflows:
           fi
       - name: Set up keychain and fetch signing files
         script: |
+          set -e
           keychain initialize
+          openssl genrsa -out /tmp/cert_key.pem 2048
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
-            --create
+            --create \
+            --certificate-key=@file:/tmp/cert_key.pem
           keychain add-certificates
           xcode-project use-profiles --project "ios/App/App.xcodeproj"
+          find "$HOME/Library" -name "*.mobileprovision" 2>/dev/null || true
       - name: Increment build number
         script: |
           cd ios/App
