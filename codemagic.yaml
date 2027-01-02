@@ -76,15 +76,34 @@ workflows:
           </plist>
           EOF
 
+          python3 - <<PY
+          import re
+          path = "ios/App/App.xcodeproj/project.pbxproj"
+          text = open(path, "r", encoding="utf-8").read()
+          def patch_block(m):
+              blk = m.group(0)
+              if "com.rankit.party" not in blk:
+                  return blk
+              blk = re.sub(r'CODE_SIGN_STYLE\s*=\s*[^;]+;', '', blk)
+              blk = re.sub(r'DEVELOPMENT_TEAM\s*=\s*[^;]+;', '', blk)
+              blk = re.sub(r'PROVISIONING_PROFILE_SPECIFIER\s*=\s*[^;]+;', '', blk)
+              blk = re.sub(r'"?CODE_SIGN_IDENTITY(?:\[[^\]]*\])?"?\s*=\s*[^;]+;', '', blk)
+              insert = (
+                  f'\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n'
+                  f'\t\t\t\tCODE_SIGN_STYLE = Manual;\n'
+                  f'\t\t\t\tDEVELOPMENT_TEAM = "${TEAM_ID}";\n'
+                  f'\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "${PROFILE_NAME}";\n'
+              )
+              return blk.replace("buildSettings = {\n", "buildSettings = {\n" + insert, 1)
+          patched = re.sub(r'buildSettings\s*=\s*\{[^}]*\};', patch_block, text, flags=re.S)
+          open(path, "w", encoding="utf-8").write(patched)
+          PY
+
           xcodebuild -project "ios/App/App.xcodeproj" \
             -scheme "$XCODE_SCHEME" \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath build/ios/xcarchive/App.xcarchive \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
             archive
 
           xcodebuild -exportArchive \
