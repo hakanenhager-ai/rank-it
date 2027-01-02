@@ -39,7 +39,12 @@ workflows:
           agvtool new-version -all "$BUILD_NUMBER"
       - name: Build IPA
         script: |
-          PROFILE_FILE=$(ls -t ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision | head -n 1)
+          set -e
+          PROFILE_FILE=$(find "$HOME/Library" -name "*.mobileprovision" 2>/dev/null | head -n 1)
+          if [ -z "$PROFILE_FILE" ]; then
+            echo "ERROR: No .mobileprovision file found under $HOME/Library!"
+            exit 1
+          fi
           echo "Using provisioning profile: $PROFILE_FILE"
           security cms -D -i "$PROFILE_FILE" > /tmp/profile.plist
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" /tmp/profile.plist)
@@ -67,11 +72,21 @@ workflows:
           </plist>
           EOF
 
-          xcode-project build-ipa \
-            --project "ios/App/App.xcodeproj" \
-            --scheme "$XCODE_SCHEME" \
-            --export-options-plist=/tmp/ExportOptions.plist \
-            --archive-flags="DEVELOPMENT_TEAM=${TEAM_ID} PROVISIONING_PROFILE_SPECIFIER=\"${PROFILE_NAME}\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"Apple Distribution\""
+          xcodebuild -project "ios/App/App.xcodeproj" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/ios/xcarchive/App.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            archive
+
+          xcodebuild -exportArchive \
+            -archivePath build/ios/xcarchive/App.xcarchive \
+            -exportOptionsPlist /tmp/ExportOptions.plist \
+            -exportPath build/ios/ipa
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
